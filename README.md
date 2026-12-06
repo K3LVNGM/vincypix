@@ -34,15 +34,19 @@ npm run preview        # builds and runs the site + API at http://localhost:8787
 
 The D1 database `vincypix-db` already exists (its id is in `wrangler.jsonc`) with the `enquiries` table.
 
-**Option A — from your computer**
+**Publishing happens automatically when a pull request is merged into `main`**
+(GitHub Actions, `.github/workflows/deploy.yml`). Pull requests only build, to check nothing is broken.
 
-```bash
-npx wrangler login
-npm run deploy
-```
+One-time setup in GitHub → repo **Settings → Secrets and variables → Actions**:
 
-**Option B — automatic on every push** — Cloudflare dashboard → Workers & Pages → Create → Import a repository →
-pick `k3lvngm/vincypix`. Build command `npm run build`, deploy command `npx wrangler deploy`.
+| Type | Name | Value |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → *Edit Cloudflare Workers* template, plus **D1: Edit** permission |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | `3c0598430a7aff0e8058c832c74050e3` |
+| Variable | `PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (optional until you create one) |
+| Variable | `SITE_URL` | e.g. `https://vincypix.<your-subdomain>.workers.dev`, later your domain |
+
+Manual deploy from a computer is still possible: `npx wrangler login && npm run deploy`.
 
 Then set the secrets:
 
