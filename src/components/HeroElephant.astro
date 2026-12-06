@@ -1,0 +1,155 @@
+---
+/*
+ * Signature home hero, remixed from MotionSites "Tana Camps · Elephant" (free):
+ * the word VINCY rises letter by letter BEHIND the elephant, then the photo melts into the paper on scroll.
+ */
+import { Image } from 'astro:assets';
+import { img } from '../data/photos';
+import { t, href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="hero" data-melt aria-labelledby="heroTitle">
+  <div class="stage" data-melt-stage>
+    <Image
+      src={img('elephant-hero.jpg')}
+      alt=""
+      widths={[960, 1600, 2400]}
+      sizes="max(100vw, 177svh)"
+      loading="eager"
+      fetchpriority="high"
+      class="photo"
+      data-melt-blur
+    />
+    <div class="title">
+      <p class="label eyebrow">{d.home.heroEyebrow}</p>
+      <h1 id="heroTitle" class="display word" data-split="load" data-delay="0.5" data-stagger="0.095">
+        {d.home.heroWord}
+      </h1>
+    </div>
+    <Image
+      src={img('elephant-cutout.webp')}
+      alt=""
+      widths={[800, 1200]}
+      sizes="calc(max(100vw, 177svh) * 0.465)"
+      loading="eager"
+      class="cutout"
+      data-melt-blur
+    />
+  </div>
+  <div class="fade" data-melt-fade></div>
+
+  <div class="bottom">
+    <p class="label line">{d.home.heroLine}</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href={href('/portfolio', lang)} class="btn btn-solid" data-magnetic><span>{d.common.viewPortfolio}</span></a>
+      <a href={href('/contact', lang)} class="btn btn-ghost" data-magnetic
+        ><span>{d.nav.book}</span><span class="arrow">→</span></a
+      >
+    </div>
+  </div>
+  <p class="sr-only">VincyPix — {d.meta.siteDescription}</p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--color-paper);
+  }
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100vw, 100svh * 1.7684);
+    aspect-ratio: 2688 / 1520;
+    translate: -50% -50%;
+    container-type: inline-size;
+    will-change: transform;
+  }
+  .photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cutout {
+    position: absolute;
+    left: 26.19%;
+    top: 30.99%;
+    width: 46.5%;
+    height: auto;
+    pointer-events: none;
+  }
+  .title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 17.5%;
+    text-align: center;
+    color: var(--color-ink);
+  }
+  .eyebrow {
+    font-size: max(10px, 0.7cqw);
+    margin-bottom: 1.1cqw;
+    animation: drop 1.2s var(--ease-out-soft) 0.3s both;
+  }
+  .word {
+    font-size: 15.5cqw;
+    line-height: 0.8;
+    letter-spacing: 0.015em;
+  }
+  .fade {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 34%;
+    background: linear-gradient(to bottom, rgba(236, 227, 209, 0), var(--color-paper) 80%);
+    pointer-events: none;
+  }
+  .bottom {
+    position: absolute;
+    inset: auto 0 calc(var(--pad) * 0.9 + env(safe-area-inset-bottom)) 0;
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    color: var(--color-ink);
+    animation: rise 1.2s var(--ease-out-soft) 1.2s both;
+  }
+  .bottom .line {
+    color: var(--color-ink);
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+  @media (max-width: 760px) {
+    .title {
+      top: 17%;
+    }
+    .word {
+      font-size: min(15.5cqw, 24vw);
+    }
+    .eyebrow {
+      font-size: 10px;
+    }
+    .bottom {
+      bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+  }
+</style>

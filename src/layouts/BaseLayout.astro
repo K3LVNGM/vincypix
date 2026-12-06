@@ -1,0 +1,180 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { t, href, basePath, type Lang } from '../i18n';
+import { site, waLink } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  image?: string;
+  dark?: boolean;
+  schema?: Record<string, unknown>;
+}
+
+const { lang, title, description, image, dark = false, schema } = Astro.props;
+const d = t(lang);
+const fullTitle = title ? `${title} · VincyPix` : d.meta.siteTitle;
+const desc = description || d.meta.siteDescription;
+const path = basePath(Astro.url.pathname);
+const canonical = new URL(href(path, lang), Astro.site).href;
+const altEn = new URL(href(path, 'en'), Astro.site).href;
+const altSw = new URL(href(path, 'sw'), Astro.site).href;
+const ogImage = image ? new URL(image, Astro.site).href : new URL('/og.jpg', Astro.site).href;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: site.name,
+  description: d.meta.siteDescription,
+  url: Astro.site?.href,
+  image: ogImage,
+  telephone: site.phone,
+  email: site.email,
+  priceRange: 'TZS 60,000 – TZS 6,000,000',
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'TZ' },
+  areaServed: ['Arusha', 'Serengeti', 'Kilimanjaro', 'Tanzania'],
+  founder: { '@type': 'Person', name: site.photographer, jobTitle: 'Photographer' },
+  sameAs: Object.values(site.socials),
+};
+---
+
+<!doctype html>
+<html lang={lang} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={altEn} />
+    <link rel="alternate" hreflang="sw" href={altSw} />
+    <link rel="alternate" hreflang="x-default" href={altEn} />
+    <meta name="theme-color" content={dark ? '#0e0c0b' : '#ece3d1'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VincyPix" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang === 'sw' ? 'sw_TZ' : 'en_GB'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Inter:wght@300;400;500;600&display=swap"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(business)} />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body class:list={['grain', { 'theme-dark': dark }]}>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] btn btn-solid">
+      {d.nav.skip}
+    </a>
+    <Header lang={lang} path={path} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <a
+      href={waLink(lang === 'sw' ? 'Habari Vincy, ningependa kuuliza kuhusu…' : 'Hi Vincy, I would like to ask about…')}
+      class="wa-float"
+      target="_blank"
+      rel="noopener"
+      aria-label={d.common.whatsapp}
+      data-magnetic
+    >
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path
+          fill="currentColor"
+          d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.4 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.4Z"
+        ></path></svg>
+    </a>
+
+    <div id="cursor" hidden aria-hidden="true"><span></span></div>
+
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .wa-float {
+    position: fixed;
+    right: calc(var(--pad) * 0.6 + env(safe-area-inset-right));
+    bottom: calc(var(--pad) * 0.6 + env(safe-area-inset-bottom));
+    z-index: 60;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: #1f8f4e;
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    transition: background 0.3s;
+  }
+  .wa-float:hover {
+    background: #187a41;
+  }
+  .wa-float svg {
+    width: 28px;
+    height: 28px;
+  }
+  #cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 300;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: rgba(236, 227, 209, 0.95);
+    mix-blend-mode: difference;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition:
+      width 0.35s var(--ease-film),
+      height 0.35s var(--ease-film),
+      margin 0.35s var(--ease-film),
+      background 0.35s var(--ease-film),
+      opacity 0.3s;
+  }
+  #cursor span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-night);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  #cursor.is-link {
+    width: 46px;
+    height: 46px;
+    margin: -23px 0 0 -23px;
+    background: rgba(236, 227, 209, 0.25);
+  }
+  #cursor.is-view {
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    mix-blend-mode: normal;
+    background: var(--color-ivory);
+  }
+  #cursor.is-view span {
+    opacity: 1;
+  }
+</style>

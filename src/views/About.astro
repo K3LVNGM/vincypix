@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CTA from '../components/CTA.astro';
+import { img } from '../data/photos';
+import { t, type Lang } from '../i18n';
+import { site } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const a = d.about;
+---
+
+<BaseLayout lang={lang} title={d.nav.about} description={a.lead}>
+  <PageHero eyebrow={a.eyebrow} title={a.title} lead={a.lead} photo="corp-back.webp" position="50% 20%" video="/assets/video/vision.mp4" />
+
+  <section class="section">
+    <div class="wrap grid gap-14 md:grid-cols-[1fr_1.2fr] md:items-start">
+      <div class="portrait" data-reveal="img">
+        {/* TODO(Vincy): replace with your own portrait */}
+        <Image src={img('corp-profile.webp')} alt={`${site.photographer} — VincyPix`} widths={[600, 1000]} sizes="(min-width: 768px) 40vw, 100vw" />
+      </div>
+      <div class="grid gap-6 text-[17px] leading-relaxed text-ink/80">
+        {a.story.map((p) => <p data-reveal="up">{p}</p>)}
+        <p class="serif mt-4 text-4xl text-ink" data-reveal="up">— Vincy</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-dark">
+    <div class="wrap">
+      <h2 class="display text-[clamp(34px,5vw,80px)]" data-split>{a.valuesTitle}</h2>
+      <ul class="vals mt-14">
+        {
+          a.values.map((v, i) => (
+            <li data-reveal="up">
+              <span class="label text-gold">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="serif mt-4 text-2xl">{v.t}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-ivory/70">{v.d}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid gap-10 md:grid-cols-[1fr_2fr]">
+      <h2 class="serif text-3xl" data-reveal="up">{a.gearTitle}</h2>
+      <ul class="gear" data-reveal="up">{a.gear.map((g) => <li>{g}</li>)}</ul>
+    </div>
+  </section>
+
+  <CTA lang={lang} photo="listening.webp" />
+</BaseLayout>
+
+<style>
+  .portrait {
+    overflow: hidden;
+    border-radius: 4px;
+    aspect-ratio: 4 / 5;
+  }
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .vals {
+    display: grid;
+    gap: 36px 24px;
+  }
+  @media (min-width: 900px) {
+    .vals {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .vals li {
+    border-top: 1px solid rgba(244, 239, 230, 0.18);
+    padding-top: 18px;
+  }
+  .gear {
+    display: grid;
+    gap: 0;
+  }
+  @media (min-width: 700px) {
+    .gear {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 30px;
+    }
+  }
+  .gear li {
+    padding: 14px 0;
+    border-top: 1px solid rgba(67, 40, 42, 0.18);
+    font-size: 15px;
+  }
+</style>

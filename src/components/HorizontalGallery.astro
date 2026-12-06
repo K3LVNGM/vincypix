@@ -1,0 +1,115 @@
+---
+/* Pinned horizontal-scroll gallery with inner parallax. Falls back to a swipeable row on phones. */
+import { Image } from 'astro:assets';
+import { img, photos } from '../data/photos';
+import { t, href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  files: string[];
+}
+const { lang, files } = Astro.props;
+const d = t(lang);
+const list = files.map((f) => photos.find((p) => p.file === f)!).filter(Boolean);
+---
+
+<section class="hs theme-dark" data-hscroll aria-labelledby="hsTitle">
+  <div class="track" data-track>
+    <div class="intro-panel">
+      <p class="label text-gold">{d.home.selectedLabel}</p>
+      <h2 id="hsTitle" class="display mt-6 text-[clamp(40px,5.4vw,88px)]" data-split>{d.home.selectedTitle}</h2>
+      <a href={href('/portfolio', lang)} class="btn btn-light mt-10" data-magnetic
+        ><span>{d.common.viewPortfolio}</span><span class="arrow">→</span></a
+      >
+      <p class="hint label">{d.common.scroll} →</p>
+    </div>
+    {
+      list.map((p, i) => (
+        <figure class:list={['frame', { tall: p.tall }]}>
+          <a href={href('/portfolio', lang)} class="frame-media" data-cursor={d.common.view}>
+            <Image src={img(p.file)} alt={p.title[lang]} widths={[600, 1000, 1400]} sizes="60vw" data-hs-img />
+          </a>
+          <figcaption>
+            <span class="label text-gold">{String(i + 1).padStart(2, '0')}</span>
+            <span class="serif text-xl">{p.title[lang]}</span>
+            <span class="text-xs text-ivory/55">{p.place[lang]}</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .hs {
+    position: relative;
+    overflow: hidden;
+  }
+  .track {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 3vw, 48px);
+    height: 100svh;
+    min-height: 600px;
+    padding: 0 var(--pad);
+    width: max-content;
+  }
+  .intro-panel {
+    flex: 0 0 auto;
+    width: min(520px, 80vw);
+    padding-right: 4vw;
+  }
+  .hint {
+    margin-top: 48px;
+    color: rgba(244, 239, 230, 0.45);
+  }
+  .frame {
+    flex: 0 0 auto;
+    display: grid;
+    gap: 14px;
+  }
+  .frame-media {
+    display: block;
+    overflow: hidden;
+    border-radius: 3px;
+    height: 62svh;
+    aspect-ratio: 3 / 2;
+    background: #1a1715;
+  }
+  .frame.tall .frame-media {
+    aspect-ratio: 3 / 4;
+    height: 70svh;
+  }
+  .frame-media :global(img) {
+    width: 118%;
+    max-width: none;
+    height: 100%;
+    margin-left: -9%;
+    object-fit: cover;
+    object-position: 50% 18%;
+  }
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  @media (max-width: 767px), (prefers-reduced-motion: reduce) {
+    .hs {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .track {
+      height: auto;
+      min-height: 0;
+      padding-block: 96px;
+    }
+    .frame {
+      scroll-snap-align: center;
+    }
+    .frame-media,
+    .frame.tall .frame-media {
+      height: 54svh;
+    }
+  }
+</style>

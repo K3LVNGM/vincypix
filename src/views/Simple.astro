@@ -1,0 +1,121 @@
+---
+/* Shared layout for Corporate / Events / Studio service pages */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import PackageCards from '../components/PackageCards.astro';
+import Gallery from '../components/Gallery.astro';
+import CTA from '../components/CTA.astro';
+import { t, type Lang } from '../i18n';
+import type { ServiceKey } from '../data/packages';
+
+interface Props {
+  lang: Lang;
+  service: Extract<ServiceKey, 'corporate' | 'events' | 'studio'>;
+}
+const { lang, service } = Astro.props;
+const d = t(lang);
+const conf = {
+  corporate: { photo: 'corp-back.webp', pos: '50% 20%', cta: 'corp-profile.webp' },
+  events: { photo: 'night-shared.webp', pos: '50% 35%', cta: 'night-cafe.webp' },
+  studio: { photo: 'night-lamp.webp', pos: '50% 30%', cta: 'night-scarf.webp' },
+}[service];
+const p = d[service];
+---
+
+<BaseLayout lang={lang} title={d.services[service].title} description={p.lead}>
+  <PageHero eyebrow={p.eyebrow} title={p.title} lead={p.lead} photo={conf.photo} position={conf.pos} />
+
+  <section class="section">
+    <div class="wrap">
+      {
+        service === 'corporate' && (
+          <ul class="offers">
+            {d.corporate.offers.map((o, i) => (
+              <li data-reveal="up">
+                <span class="label text-rust">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="serif mt-4 text-2xl">{o.t}</h3>
+                <p class="mt-3 text-sm leading-relaxed text-ink/70">{o.d}</p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        service === 'events' && (
+          <ul class="chips">
+            {d.events.list.map((x) => (
+              <li class="display" data-reveal="up">
+                {x}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        service === 'studio' && (
+          <div class="grid gap-14 md:grid-cols-2">
+            <div>
+              <h2 class="serif text-3xl" data-reveal="up">{d.studio.equipmentTitle}</h2>
+              <ul class="list mt-6" data-reveal="up">
+                {d.studio.equipment.map((x) => <li>{x}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h2 class="serif text-3xl" data-reveal="up">{d.studio.rulesTitle}</h2>
+              <ul class="list mt-6" data-reveal="up">
+                {d.studio.rules.map((x) => <li>{x}</li>)}
+              </ul>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section pt-0" id="packages">
+    <div class="wrap"><PackageCards lang={lang} service={service} title={p.packagesTitle} /></div>
+  </section>
+
+  <section class="section theme-dark">
+    <div class="wrap"><Gallery lang={lang} category={service} dark /></div>
+  </section>
+
+  <CTA lang={lang} photo={conf.cta} />
+</BaseLayout>
+
+<style>
+  .offers {
+    display: grid;
+    gap: 36px 24px;
+  }
+  @media (min-width: 768px) {
+    .offers {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .offers {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+  .offers li {
+    border-top: 1px solid rgba(67, 40, 42, 0.2);
+    padding-top: 18px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .chips li {
+    font-size: clamp(24px, 3.4vw, 52px);
+    padding: 0.18em 0.5em 0.12em;
+    border: 1px solid rgba(67, 40, 42, 0.25);
+    border-radius: 999px;
+  }
+  .list li {
+    padding: 14px 0;
+    border-top: 1px solid rgba(67, 40, 42, 0.18);
+    font-size: 15px;
+  }
+</style>

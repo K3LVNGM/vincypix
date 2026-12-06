@@ -1,0 +1,223 @@
+---
+/* Masonry gallery with category filter + PhotoSwipe lightbox. */
+import { Image, getImage } from 'astro:assets';
+import { img, photos as all, type Category } from '../data/photos';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  category?: Category;
+  filters?: boolean;
+  limit?: number;
+  dark?: boolean;
+}
+const { lang, category, filters = false, limit, dark = false } = Astro.props;
+const d = t(lang);
+let list = category ? all.filter((p) => p.cat === category) : all;
+if (limit) list = list.slice(0, limit);
+
+const items = await Promise.all(
+  list.map(async (p) => {
+    const meta = img(p.file);
+    const full = await getImage({ src: meta, width: Math.min(2000, meta.width), format: 'webp', quality: 82 });
+    const w = Math.min(2000, meta.width);
+    const h = Math.round((meta.height / meta.width) * w);
+    return { ...p, meta, full: full.src, w, h };
+  }),
+);
+const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as const;
+const uid = `g${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class:list={['gal', { dark }]} id={uid}>
+  {
+    filters && (
+      <div class="filters" role="toolbar" aria-label="Filter">
+        {cats.map((c) => (
+          <button type="button" class="chip label" data-filter={c} aria-pressed={c === 'all' ? 'true' : 'false'}>
+            {d.portfolio.filters[c]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <div class="masonry">
+    {
+      items.map((p) => (
+        <a
+          href={p.full}
+          class="g-item"
+          data-cat={p.cat}
+          data-pswp-width={p.w}
+          data-pswp-height={p.h}
+          data-cursor={d.common.view}
+          data-reveal="up"
+          target="_blank"
+        >
+          <Image src={p.meta} alt={`${p.title[lang]} — ${p.place[lang]}`} widths={[400, 700, 1000]} sizes="(min-width: 1100px) 30vw, (min-width: 640px) 45vw, 92vw" />
+          <span class="cap">
+            <span class="serif text-lg">{p.title[lang]}</span>
+            <span class="label opacity-70">{p.place[lang]}</span>
+          </span>
+          <span class="pswp-caption-content" hidden>
+            <b>{p.title[lang]}</b> · {p.place[lang]}
+          </span>
+        </a>
+      ))
+    }
+  </div>
+  <p class="mt-8 text-xs opacity-50">{d.common.placeholderNote}</p>
+</div>
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import 'photoswipe/style.css';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  document.querySelectorAll<HTMLElement>('.gal').forEach((gal) => {
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: gal.querySelector<HTMLElement>('.masonry')!,
+      children: 'a.g-item:not([hidden])',
+      pswpModule: () => import('photoswipe'),
+      bgOpacity: 0.96,
+      wheelToZoom: true,
+    });
+    lightbox.on('uiRegister', () => {
+      lightbox.pswp!.ui!.registerElement({
+        name: 'caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+        onInit: (el) => {
+          lightbox.pswp!.on('change', () => {
+            const src = lightbox.pswp!.currSlide?.data.element?.querySelector('.pswp-caption-content');
+            el.innerHTML = src ? src.innerHTML : '';
+          });
+        },
+      });
+    });
+    lightbox.on('openingAnimationStart', () => (window as any).__lenis?.stop());
+    lightbox.on('destroy', () => (window as any).__lenis?.start());
+    lightbox.init();
+
+    const chips = gal.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const f = chip.dataset.filter;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        gal.querySelectorAll<HTMLElement>('.g-item').forEach((it) => {
+          const show = f === 'all' || it.dataset.cat === f;
+          it.hidden = !show;
+          if (show) {
+            it.style.opacity = '1';
+            it.style.transform = 'none';
+          }
+        });
+        ScrollTrigger.refresh();
+      }),
+    );
+    const want = new URLSearchParams(location.search).get('cat');
+    if (want) gal.querySelector<HTMLButtonElement>(`[data-filter="${want}"]`)?.click();
+  });
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(67, 40, 42, 0.25);
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    border-color: var(--color-ink);
+  }
+  .dark .chip {
+    border-color: rgba(244, 239, 230, 0.25);
+  }
+  .dark .chip[aria-pressed='true'] {
+    background: var(--color-ivory);
+    color: var(--color-night);
+  }
+  .masonry {
+    columns: 1;
+    column-gap: 16px;
+  }
+  @media (min-width: 640px) {
+    .masonry {
+      columns: 2;
+    }
+  }
+  @media (min-width: 1100px) {
+    .masonry {
+      columns: 3;
+    }
+  }
+  .g-item {
+    position: relative;
+    display: block;
+    margin-bottom: 16px;
+    overflow: hidden;
+    border-radius: 3px;
+    break-inside: avoid;
+    background: var(--color-paper-2);
+  }
+  .g-item[hidden] {
+    display: none;
+  }
+  .g-item :global(img) {
+    width: 100%;
+    height: auto;
+    transition: transform 1s var(--ease-out-soft);
+  }
+  .g-item:hover :global(img) {
+    transform: scale(1.04);
+  }
+  .cap {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: 4px;
+    padding: 40px 16px 14px;
+    color: var(--color-ivory);
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.4s,
+      transform 0.4s var(--ease-out-soft);
+  }
+  .g-item:hover .cap,
+  .g-item:focus-visible .cap {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: none) {
+    .cap {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+<style is:global>
+  .pswp__caption {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    max-width: 90vw;
+    transform: translateX(-50%);
+    color: #f4efe6;
+    font-size: 14px;
+    text-align: center;
+  }
+</style>

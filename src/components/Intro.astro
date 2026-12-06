@@ -1,0 +1,137 @@
+---
+/* Eye-into-the-wild intro film, played once per visit at 2× (from MotionSites "Nature Portfolio", free). */
+import { t, type Lang } from '../i18n';
+interface Props {
+  lang: Lang;
+}
+const d = t(Astro.props.lang);
+---
+
+<div id="intro" class="intro" aria-hidden="true" hidden>
+  <video
+    id="introFilm"
+    muted
+    playsinline
+    preload="auto"
+    poster="/assets/video/vision-poster.jpg"
+    disablepictureinpicture
+  >
+    <source src="/assets/video/vision.mp4" type="video/mp4" />
+  </video>
+  <div class="veil"></div>
+  <p class="mark serif"><span>Vincy<em>Pix</em></span><small class="label">{d.intro.tag}</small></p>
+  <button id="introSkip" class="skip label" type="button">{d.intro.skip}</button>
+</div>
+
+<script>
+  const intro = document.getElementById('intro')!;
+  const film = document.getElementById('introFilm') as HTMLVideoElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = sessionStorage.getItem('vp-intro');
+  const saveData = (navigator as any).connection?.saveData;
+
+  if (!seen && !reduced && !saveData) {
+    intro.hidden = false;
+    document.body.classList.add('locked');
+    (window as any).__lenis?.stop();
+    let done = false;
+    const reveal = () => {
+      if (done) return;
+      done = true;
+      sessionStorage.setItem('vp-intro', '1');
+      intro.classList.add('closing');
+      setTimeout(() => {
+        intro.classList.add('gone');
+        document.body.classList.remove('locked');
+        (window as any).__lenis?.start();
+        window.dispatchEvent(new Event('intro:done'));
+        setTimeout(() => intro.remove(), 700);
+      }, 900);
+    };
+    film.muted = true;
+    film.defaultMuted = true;
+    film.playsInline = true;
+    film.playbackRate = 2;
+    film.addEventListener('play', () => (film.playbackRate = 2));
+    film.addEventListener('ended', reveal);
+    film.addEventListener('error', () => setTimeout(reveal, 800));
+    film.play().catch(() => setTimeout(reveal, 1200));
+    document.getElementById('introSkip')!.addEventListener('click', reveal);
+    setTimeout(reveal, 9000);
+  } else {
+    intro.remove();
+  }
+</script>
+
+<style>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    display: grid;
+    place-items: center;
+    background: #000;
+    transition: opacity 0.6s linear;
+  }
+  .intro[hidden] {
+    display: none;
+  }
+  .intro video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .veil {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+  .intro:global(.closing) .veil {
+    opacity: 1;
+  }
+  .intro:global(.gone) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mark {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    color: #f4efe6;
+    font-size: clamp(30px, 4.6vw, 58px);
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+    animation: riseIn 1.2s ease 0.2s both;
+  }
+  .mark small {
+    color: rgba(244, 239, 230, 0.6);
+  }
+  .skip {
+    position: absolute;
+    right: calc(var(--pad) + env(safe-area-inset-right));
+    bottom: calc(var(--pad) + env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 10px 20px;
+    color: rgba(244, 239, 230, 0.75);
+    border: 1px solid rgba(244, 239, 230, 0.3);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .skip:hover {
+    color: #fff;
+    border-color: #fff;
+  }
+  @keyframes riseIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+</style>

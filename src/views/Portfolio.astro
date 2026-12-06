@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoSphere from '../components/PhotoSphere.astro';
+import Gallery from '../components/Gallery.astro';
+import CTA from '../components/CTA.astro';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<BaseLayout lang={lang} title={d.nav.portfolio} description={d.portfolio.lead} dark>
+  <PhotoSphere lang={lang} />
+  <section class="section">
+    <div class="wrap">
+      <p class="mb-10 max-w-xl text-[15px] leading-relaxed text-ivory/75">{d.portfolio.lead}</p>
+      <Gallery lang={lang} filters dark />
+    </div>
+  </section>
+  <CTA lang={lang} />
+</BaseLayout>

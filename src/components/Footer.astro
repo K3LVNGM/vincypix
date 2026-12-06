@@ -1,0 +1,72 @@
+---
+import { t, href, type Lang } from '../i18n';
+import { site, waLink } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const year = new Date().getFullYear();
+const services = ['weddings', 'safari', 'corporate', 'events', 'studio'] as const;
+---
+
+<footer class="theme-dark relative overflow-hidden pt-24 pb-10">
+  <div class="wrap">
+    <div class="grid gap-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div>
+        <a href={href('/', lang)} class="serif text-4xl">Vincy<em>Pix</em></a>
+        <p class="mt-5 max-w-xs text-sm leading-relaxed text-ivory/65">{d.footer.tagline}</p>
+        <a href={href('/contact', lang)} class="btn btn-light mt-8" data-magnetic>
+          <span>{d.nav.book}</span><span class="arrow">→</span>
+        </a>
+      </div>
+      <div>
+        <p class="label text-gold">{d.footer.services}</p>
+        <ul class="mt-5 grid gap-2 text-sm text-ivory/75">
+          {services.map((s) => <li><a href={href(`/${s}`, lang)} class="link-underline">{d.services[s].title}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="label text-gold">{d.footer.explore}</p>
+        <ul class="mt-5 grid gap-2 text-sm text-ivory/75">
+          <li><a href={href('/portfolio', lang)} class="link-underline">{d.nav.portfolio}</a></li>
+          <li><a href={href('/packages', lang)} class="link-underline">{d.nav.packages}</a></li>
+          <li><a href={href('/about', lang)} class="link-underline">{d.nav.about}</a></li>
+          <li><a href={href('/contact', lang)} class="link-underline">{d.nav.contact}</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label text-gold">{d.footer.contact}</p>
+        <ul class="mt-5 grid gap-2 text-sm text-ivory/75">
+          <li><a href={`tel:${site.phone.replace(/\s/g, '')}`} class="link-underline">{site.phone}</a></li>
+          <li><a href={waLink()} target="_blank" rel="noopener" class="link-underline">WhatsApp</a></li>
+          <li><a href={`mailto:${site.email}`} class="link-underline">{site.email}</a></li>
+          <li>{site.city}, {site.country}</li>
+          <li class="text-ivory/50">{site.hours[lang]}</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="footer-word display" aria-hidden="true">Vincy<span class="text-gold">Pix</span></p>
+
+    <div class="flex flex-col gap-4 border-t border-ivory/15 pt-6 text-xs text-ivory/50 md:flex-row md:items-center md:justify-between">
+      <p>© {year} VincyPix · {site.city}, {site.country}. {d.footer.rights}</p>
+      <p class="flex flex-wrap gap-5">
+        {Object.entries(site.socials).map(([k, v]) => <a href={v} target="_blank" rel="noopener" class="link-underline capitalize">{k}</a>)}
+      </p>
+      <p>{d.footer.credits}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-word {
+    margin: clamp(60px, 10vw, 140px) 0 24px;
+    font-size: clamp(64px, 19vw, 300px);
+    line-height: 0.8;
+    text-align: center;
+    color: rgba(244, 239, 230, 0.92);
+    white-space: nowrap;
+  }
+</style>

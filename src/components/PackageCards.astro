@@ -1,0 +1,141 @@
+---
+import { t, href, type Lang } from '../i18n';
+import { packages, fmtTZS, fmtUSD, type ServiceKey } from '../data/packages';
+
+interface Props {
+  lang: Lang;
+  service: ServiceKey;
+  title?: string;
+  dark?: boolean;
+}
+const { lang, service, title, dark = false } = Astro.props;
+const d = t(lang);
+const list = packages[service];
+---
+
+<div class:list={['pk', { dark }]}>
+  {title && <h2 class="display text-[clamp(32px,4.4vw,64px)]" data-split>{title}</h2>}
+  <div class="grid mt-12">
+    {
+      list.map((p) => (
+        <article class:list={['card', { featured: p.featured }]} data-reveal="up">
+          {p.featured && <span class="badge label">{d.common.mostBooked}</span>}
+          <h3 class="serif text-[clamp(24px,2vw,30px)] leading-tight">{p.name[lang]}</h3>
+          <p class="mt-3 text-sm leading-relaxed opacity-75">{p.summary[lang]}</p>
+          <p class="price mt-8">
+            <span class="display tzs">{fmtTZS(p.tzs)}</span>
+            <span class="usd label">≈ {fmtUSD(p.usd)}</span>
+            {p.unit && <span class="unit">{p.unit[lang]}</span>}
+          </p>
+          <ul class="feat">
+            {p.features.map((f) => (
+              <li>{f[lang]}</li>
+            ))}
+          </ul>
+          <a
+            href={`${href('/contact', lang)}?service=${service}&package=${p.id}#enquiry`}
+            class:list={['btn mt-auto', p.featured ? (dark ? 'btn-solid' : 'btn-light') : 'btn-ghost']}
+          >
+            <span>{d.common.selectThis}</span>
+            <span class="arrow">→</span>
+          </a>
+        </article>
+      ))
+    }
+  </div>
+  <p class="note mt-8 text-xs opacity-60">{d.common.pricesNote}</p>
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 18px;
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: clamp(24px, 2.6vw, 38px);
+    border-radius: 6px;
+    border: 1px solid rgba(67, 40, 42, 0.18);
+    background: rgba(255, 255, 255, 0.18);
+    transition:
+      transform 0.5s var(--ease-out-soft),
+      box-shadow 0.5s;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 60px -30px rgba(67, 40, 42, 0.45);
+  }
+  .card.featured {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    border-color: var(--color-ink);
+  }
+  .dark .card {
+    border-color: rgba(244, 239, 230, 0.16);
+    background: rgba(244, 239, 230, 0.03);
+  }
+  .dark .card.featured {
+    background: var(--color-ivory);
+    color: var(--color-night);
+  }
+  .badge {
+    position: absolute;
+    top: -11px;
+    left: clamp(24px, 2.6vw, 38px);
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--color-rust);
+    color: var(--color-ivory);
+  }
+  .price {
+    display: grid;
+    gap: 6px;
+  }
+  .tzs {
+    font-size: clamp(28px, 2.6vw, 40px);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .usd {
+    color: var(--color-rust);
+  }
+  .featured .usd {
+    color: var(--color-gold);
+  }
+  .unit {
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .feat {
+    display: grid;
+    gap: 10px;
+    margin: 28px 0 32px;
+    padding-top: 24px;
+    border-top: 1px solid currentColor;
+    border-color: rgba(127, 110, 100, 0.25);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .feat li {
+    position: relative;
+    padding-left: 22px;
+  }
+  .feat li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 10px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+</style>
