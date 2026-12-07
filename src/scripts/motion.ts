@@ -2,7 +2,7 @@
  * VincyPix motion system
  * Lenis smooth scroll + GSAP ScrollTrigger.
  * Ideas remixed from free MotionSites designs: letter-rise titles (Tana Camps),
- * photo melt into paper (Tana Camps), word fill on scroll (Orvante),
+ * word fill on scroll (Orvante),
  * custom cursor dot + clip-path menu (Nature Portfolio).
  */
 import gsap from 'gsap';
@@ -226,21 +226,136 @@ hMedia.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () 
   });
 });
 
-/* ───────────── Hero melt into paper (Tana Camps idea) ───────────── */
-const melt = document.querySelector<HTMLElement>('[data-melt]');
-if (melt && !reduced) {
-  const stage = melt.querySelector<HTMLElement>('[data-melt-stage]');
-  const fade = melt.querySelector<HTMLElement>('[data-melt-fade]');
-  const blur = melt.querySelectorAll<HTMLElement>('[data-melt-blur]');
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: melt, start: 'top top', end: 'bottom top', scrub: true },
+/* ───────────── Home hero: viewfinder reel ───────────── */
+const reel = document.querySelector<HTMLElement>('[data-reel]');
+if (reel) {
+  const slides = [...reel.querySelectorAll<HTMLElement>('[data-reel-slide]')];
+  const ambs = [...reel.querySelectorAll<HTMLElement>('[data-reel-amb]')];
+  const gos = [...reel.querySelectorAll<HTMLButtonElement>('[data-reel-go]')];
+  const barSets = [...reel.querySelectorAll<HTMLElement>('.index [data-reel-bar]')];
+  const dashes = [...reel.querySelectorAll<HTMLElement>('.bars [data-reel-bar]')];
+  const num = reel.querySelector<HTMLElement>('[data-reel-num]')!;
+  const exif = reel.querySelector<HTMLElement>('[data-reel-exif]')!;
+  const place = reel.querySelector<HTMLElement>('[data-reel-place]')!;
+  const toggle = reel.querySelector<HTMLButtonElement>('[data-reel-toggle]')!;
+  const hud = reel.querySelector<HTMLElement>('.hud.bottom')!;
+  const data: { exif: string; place: string }[] = JSON.parse(
+    reel.querySelector('[data-reel-data]')?.textContent || '[]',
+  );
+  const HOLD = 5.5;
+  let cur = 0;
+  let paused = reduced;
+  let inView = true;
+  let progress: gsap.core.Tween | null = null;
+  let zoom: gsap.core.Tween | null = null;
+
+  const bars = (i: number) => [barSets[i], dashes[i]].filter(Boolean);
+  const kenBurns = (i: number) => {
+    zoom?.kill();
+    const im = slides[i].querySelector('img');
+    if (im && !reduced) zoom = gsap.fromTo(im, { scale: 1.12 }, { scale: 1, duration: HOLD + 1.4, ease: 'none' });
+  };
+  const run = () => {
+    progress?.kill();
+    if (paused || !inView) return;
+    const from = Number(gsap.getProperty(bars(cur)[0], 'scaleX')) || 0;
+    progress = gsap.fromTo(
+      bars(cur),
+      { scaleX: from },
+      { scaleX: 1, duration: HOLD * (1 - from), ease: 'none', onComplete: () => show((cur + 1) % slides.length) },
+    );
+  };
+  const show = (next: number) => {
+    if (next === cur) return;
+    const prev = cur;
+    cur = next;
+    progress?.kill();
+    slides.forEach((s, i) => s.toggleAttribute('aria-hidden', i !== next));
+    ambs.forEach((a, i) => a.classList.toggle('on', i === next));
+    gos.forEach((g, i) => {
+      g.classList.toggle('on', i === next);
+      g.toggleAttribute('aria-current', i === next);
+    });
+    dashes.forEach((dsh, i) => dsh.parentElement!.classList.toggle('on', i === next));
+    // finished bars stay full, upcoming bars empty
+    [...barSets, ...dashes].forEach((b) => gsap.set(b, { scaleX: 0 }));
+    for (let i = 0; i < next; i++) gsap.set(dashes[i] ?? [], { scaleX: 1 });
+
+    hud.classList.add('swap');
+    setTimeout(() => {
+      num.textContent = String(next + 1).padStart(2, '0');
+      if (data[next]) {
+        exif.textContent = data[next].exif;
+        place.textContent = data[next].place;
+      }
+      hud.classList.remove('swap');
+    }, reduced ? 0 : 380);
+
+    const inS = slides[next];
+    const outS = slides[prev];
+    if (reduced) {
+      outS.classList.remove('on');
+      inS.classList.add('on');
+      gsap.set(outS, { clearProps: 'clipPath' });
+      return;
+    }
+    gsap.set(inS, { zIndex: 2, clipPath: 'inset(100% 0 0 0)' });
+    inS.classList.add('on');
+    kenBurns(next);
+    gsap
+      .timeline({
+        onComplete: () => {
+          outS.classList.remove('on');
+          gsap.set(outS, { clearProps: 'zIndex,clipPath' });
+          gsap.set(outS.querySelector('img'), { clearProps: 'yPercent' });
+          gsap.set(inS, { clearProps: 'zIndex' });
+        },
+      })
+      .to(inS, { clipPath: 'inset(0% 0 0 0)', duration: 1.15, ease: 'expo.inOut' }, 0)
+      .to(outS.querySelector('img'), { yPercent: -8, duration: 1.15, ease: 'expo.inOut' }, 0);
+    run();
+  };
+
+  gos.forEach((g, i) =>
+    g.addEventListener('click', () => {
+      show(i);
+      run();
+    }),
+  );
+  const setPaused = (p: boolean) => {
+    paused = p;
+    reel.classList.toggle('paused', p);
+    toggle.setAttribute('aria-label', (p ? toggle.dataset.play : toggle.dataset.pause) || '');
+    if (p) progress?.pause();
+    else run();
+  };
+  toggle.addEventListener('click', () => setPaused(!paused));
+  if (reduced) setPaused(true);
+
+  whenReady(() => {
+    reel.classList.add('ready');
+    kenBurns(0);
+    gsap.delayedCall(1.2, run);
   });
-  if (stage) tl.to(stage, { yPercent: 18, ease: 'none' }, 0);
-  if (fade) tl.fromTo(fade, { height: '34%', opacity: 0.85 }, { height: '100%', opacity: 1, ease: 'none' }, 0);
-  if (blur.length) tl.to(blur, { filter: 'blur(6px)', ease: 'none' }, 0);
-  if (stage) {
-    gsap.set(stage, { scale: 1.06 });
-    whenReady(() => gsap.to(stage, { scale: 1, duration: 2.2, ease: 'power2.out' }));
+
+  if (!reduced) {
+    ScrollTrigger.create({
+      trigger: reel,
+      start: 'top top',
+      end: 'bottom top',
+      onToggle: (st) => {
+        inView = st.isActive;
+        if (inView) run();
+        else progress?.pause();
+      },
+    });
+    // scroll-out: frame sinks back, headline lines drift apart, room darkens
+    gsap
+      .timeline({ scrollTrigger: { trigger: reel, start: 'top top', end: 'bottom top', scrub: true } })
+      .to('[data-reel-frame]', { scale: 0.86, yPercent: -6, ease: 'none' }, 0)
+      .to('[data-reel-l1]', { xPercent: -18, ease: 'none' }, 0)
+      .to('[data-reel-l2]', { xPercent: 14, ease: 'none' }, 0)
+      .to(reel.querySelector('.ambient'), { opacity: 0.35, ease: 'none' }, 0);
   }
 }
 
