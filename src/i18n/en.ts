@@ -44,6 +44,10 @@ const en = {
   home: {
     heroEyebrow: 'Photographer · Arusha, Tanzania',
     heroWord: 'VINCY',
+    heroTitle: ['Every story,', 'framed.'],
+    heroNow: 'Now showing',
+    heroPause: 'Pause slideshow',
+    heroPlay: 'Play slideshow',
     heroLine: 'Weddings · Safaris · Corporate · Studio',
     statementLabel: 'Stories in light',
     statement: ['FROM THE', '[pill1] SERENGETI', 'TO YOUR [pill2]', 'WEDDING DAY'],

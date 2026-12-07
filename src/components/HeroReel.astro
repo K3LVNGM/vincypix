@@ -1,0 +1,594 @@
+---
+/*
+ * Home hero: "viewfinder reel".
+ * A dark stage with one framed photo per service that wipes to the next, a camera-style
+ * readout (REC, frame counter, exposure), a numbered service index with progress bars,
+ * and an oversized two-line headline that inverts where it crosses the photo.
+ * Behaviour lives in src/scripts/motion.ts under [data-reel].
+ */
+import { Image, getImage } from 'astro:assets';
+import { img, photos } from '../data/photos';
+import { t, href, pick, type Lang } from '../i18n';
+import { site } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+
+const slides = [
+  { key: 'weddings', file: 'gown-ivory.webp', exif: 'f/1.8 · 1/250s · ISO 200 · 85mm' },
+  { key: 'safari', file: 'lion-gaze.webp', exif: 'f/5.6 · 1/1000s · ISO 400 · 600mm' },
+  { key: 'corporate', file: 'corp-profile.webp', exif: 'f/4 · 1/160s · ISO 100 · 70mm' },
+  { key: 'events', file: 'night-shared.webp', exif: 'f/1.4 · 1/125s · ISO 1600 · 35mm' },
+  { key: 'studio', file: 'night-lamp.webp', exif: 'f/8 · 1/200s · ISO 100 · 50mm' },
+] as const;
+
+const items = await Promise.all(
+  slides.map(async (s) => {
+    const p = photos.find((x) => x.file === s.file)!;
+    const blur = await getImage({ src: img(s.file), width: 120, format: 'webp', quality: 40 });
+    return {
+      ...s,
+      title: d.services[s.key].title,
+      alt: pick(p.title, lang),
+      place: pick(p.place, lang),
+      ambient: blur.src,
+    };
+  }),
+);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="reel theme-dark" data-reel aria-roledescription="carousel" aria-labelledby="heroTitle">
+  <div class="ambient" aria-hidden="true">
+    {items.map((s, i) => <span class:list={['amb', { on: i === 0 }]} style={`background-image:url(${s.ambient})`} data-reel-amb />)}
+  </div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <h1 id="heroTitle" class="headline display">
+    <span class="l1" data-split="load" data-delay="0.15" data-stagger="0.045" data-reel-l1>{d.home.heroTitle[0]}</span>
+    <span class="l2" data-split="load" data-delay="0.45" data-stagger="0.045" data-reel-l2>{d.home.heroTitle[1]}</span>
+  </h1>
+
+  <div class="frame-wrap" data-reel-frame>
+    <div class="frame">
+      {
+        items.map((s, i) => (
+          <figure class:list={['slide', { on: i === 0 }]} data-reel-slide aria-hidden={i === 0 ? undefined : 'true'}>
+            <Image
+              src={img(s.file)}
+              alt={s.alt}
+              widths={[480, 760, 1100]}
+              sizes="(max-width: 900px) 76vw, 40svh"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'auto'}
+            />
+          </figure>
+        ))
+      }
+      <div class="grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span class="focus" aria-hidden="true"></span>
+    </div>
+    <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+    <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+
+    <div class="hud top">
+      <span class="rec"><i></i>REC</span>
+      <span class="counter"><b data-reel-num>01</b> / {pad(items.length)}</span>
+      <button class="toggle" type="button" data-reel-toggle aria-label={d.home.heroPause} data-pause={d.home.heroPause} data-play={d.home.heroPlay}>
+        <svg class="i-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1" width="2.4" height="8" /><rect x="6.1" y="1" width="2.4" height="8" /></svg>
+        <svg class="i-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 L9 5 L2 9 Z" /></svg>
+      </button>
+    </div>
+    <div class="hud bottom">
+      <span class="exif" data-reel-exif>{items[0].exif}</span>
+      <span class="place" data-reel-place>{items[0].place}</span>
+    </div>
+    <ol class="bars" aria-hidden="true">
+      {items.map((_, i) => <li class:list={{ on: i === 0 }}><i data-reel-bar /></li>)}
+    </ol>
+  </div>
+
+  <div class="side">
+    <p class="label eyebrow">{d.home.heroEyebrow}</p>
+    <p class="label coords">3.3869° S · 36.6830° E</p>
+  </div>
+
+  <nav class="index" aria-label={d.home.servicesLabel}>
+    <p class="label now">{d.home.heroNow}</p>
+    <ol>
+      {
+        items.map((s, i) => (
+          <li>
+            <button type="button" class:list={{ on: i === 0 }} data-reel-go={i} aria-current={i === 0 ? 'true' : undefined}>
+              <small>{pad(i + 1)}</small>
+              <span class="name">{s.title}</span>
+              <span class="track"><i data-reel-bar /></span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
+  <div class="ctas">
+    <a href={href('/portfolio', lang)} class="btn btn-light" data-magnetic><span>{d.common.viewPortfolio}</span></a>
+    <a href={href('/contact', lang)} class="btn btn-ghost" data-magnetic><span>{d.nav.book}</span><span class="arrow">→</span></a>
+  </div>
+
+  <script type="application/json" data-reel-data set:html={JSON.stringify(items.map((s) => ({ exif: s.exif, place: s.place })))} />
+  <p class="sr-only">VincyPix — {d.meta.siteDescription} {site.city}.</p>
+</section>
+
+<style>
+  .reel {
+    --frame-h: min(60svh, 700px);
+    position: relative;
+    height: 100svh;
+    min-height: 640px;
+    overflow: hidden;
+    background: var(--color-night);
+    color: var(--color-ivory);
+    isolation: isolate;
+  }
+
+  /* blurred colour of the current photo fills the room */
+  .ambient {
+    position: absolute;
+    inset: -12%;
+    z-index: -2;
+  }
+  .amb {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    filter: blur(70px) saturate(1.25) brightness(0.42);
+    opacity: 0;
+    transition: opacity 1.4s var(--ease-film);
+  }
+  .amb.on {
+    opacity: 1;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 50%, transparent 30%, rgba(14, 12, 11, 0.75) 100%),
+      linear-gradient(to bottom, rgba(14, 12, 11, 0.55), transparent 22%, transparent 70%, rgba(14, 12, 11, 0.8));
+  }
+
+  /* ── framed photo ── */
+  .frame-wrap {
+    position: absolute;
+    left: 50%;
+    top: 59%;
+    height: var(--frame-h);
+    aspect-ratio: 4 / 5;
+    translate: -50% -50%;
+    z-index: 1;
+  }
+  .frame {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--color-night-2);
+    box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.8);
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    clip-path: inset(100% 0 0 0);
+    z-index: 0;
+  }
+  .slide.on {
+    clip-path: inset(0 0 0 0);
+    z-index: 1;
+  }
+  .slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    transform-origin: 50% 40%;
+  }
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 16%, transparent 80%, rgba(0, 0, 0, 0.6));
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.22;
+  }
+  .grid i {
+    position: absolute;
+    background: #fff;
+  }
+  .grid i:nth-child(1),
+  .grid i:nth-child(2) {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+  .grid i:nth-child(1) {
+    left: 33.333%;
+  }
+  .grid i:nth-child(2) {
+    left: 66.666%;
+  }
+  .grid i:nth-child(3),
+  .grid i:nth-child(4) {
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+  .grid i:nth-child(3) {
+    top: 33.333%;
+  }
+  .grid i:nth-child(4) {
+    top: 66.666%;
+  }
+  .focus {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    width: 46px;
+    height: 46px;
+    translate: -50% -50%;
+    z-index: 2;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+  }
+  .focus::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 4px;
+    height: 4px;
+    translate: -50% -50%;
+    background: var(--color-gold);
+    border-radius: 50%;
+  }
+  .corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 0 solid var(--color-gold);
+    pointer-events: none;
+  }
+  .corner.tl {
+    left: -14px;
+    top: -14px;
+    border-width: 1.5px 0 0 1.5px;
+  }
+  .corner.tr {
+    right: -14px;
+    top: -14px;
+    border-width: 1.5px 1.5px 0 0;
+  }
+  .corner.bl {
+    left: -14px;
+    bottom: -14px;
+    border-width: 0 0 1.5px 1.5px;
+  }
+  .corner.br {
+    right: -14px;
+    bottom: -14px;
+    border-width: 0 1.5px 1.5px 0;
+  }
+
+  .hud {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  }
+  .hud.top {
+    top: 12px;
+  }
+  .hud.bottom {
+    bottom: 12px;
+    justify-content: space-between;
+  }
+  .rec {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rec i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e5483b;
+    animation: blink 1.6s steps(2, start) infinite;
+  }
+  .counter {
+    margin-left: auto;
+  }
+  .counter b {
+    font-weight: 600;
+  }
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.2);
+  }
+  .toggle svg {
+    width: 9px;
+    height: 9px;
+    fill: currentColor;
+  }
+  .toggle .i-play,
+  .reel.paused .toggle .i-pause {
+    display: none;
+  }
+  .reel.paused .toggle .i-play {
+    display: block;
+  }
+  .reel.paused .rec i {
+    animation: none;
+    background: var(--color-dim);
+  }
+  .exif,
+  .place {
+    transition: opacity 0.35s;
+  }
+  .swap .exif,
+  .swap .place {
+    opacity: 0;
+  }
+  .bars {
+    display: none;
+  }
+
+  /* ── giant headline (inverts over the photo) ── */
+  .headline {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    margin: 0;
+    pointer-events: none;
+    color: #f4efe6;
+    mix-blend-mode: difference;
+    font-size: clamp(56px, 8.4vw, 168px);
+    line-height: 0.86;
+    letter-spacing: -0.01em;
+  }
+  .l1,
+  .l2 {
+    position: absolute;
+    white-space: nowrap;
+  }
+  .l1 {
+    left: var(--pad);
+    top: 13.5%;
+  }
+  .l2 {
+    right: var(--pad);
+    bottom: 11%;
+    font-style: italic;
+  }
+
+  /* ── side info + service index + CTAs ── */
+  .side {
+    position: absolute;
+    right: var(--pad);
+    top: calc(var(--pad) * 0.55 + 80px);
+    z-index: 3;
+    text-align: right;
+    display: grid;
+    gap: 6px;
+  }
+  .coords {
+    color: var(--color-dim);
+  }
+  .index {
+    position: absolute;
+    left: var(--pad);
+    top: 44%;
+    z-index: 3;
+    width: min(250px, 22vw);
+  }
+  .now {
+    color: var(--color-gold);
+    margin-bottom: 14px;
+  }
+  .index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .index button {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    align-items: baseline;
+    row-gap: 6px;
+    width: 100%;
+    padding: 6px 0;
+    text-align: left;
+    color: rgba(244, 239, 230, 0.45);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    transition: color 0.4s;
+  }
+  .index button:hover,
+  .index button.on {
+    color: var(--color-ivory);
+  }
+  .index small {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+  }
+  .index .name {
+    font-family: var(--font-display);
+    font-size: clamp(17px, 1.45vw, 22px);
+    line-height: 1.1;
+  }
+  .track {
+    grid-column: 2;
+    height: 1px;
+    background: rgba(244, 239, 230, 0.15);
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .index button.on .track {
+    opacity: 1;
+  }
+  .track i,
+  .bars i {
+    display: block;
+    height: 100%;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .ctas {
+    position: absolute;
+    left: var(--pad);
+    bottom: calc(var(--pad) * 0.9 + env(safe-area-inset-bottom));
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    animation: rise 1.2s var(--ease-out-soft) 1s both;
+  }
+  .reel:not(.ready) :is(.ctas, .side, .index, .frame-wrap) {
+    animation-play-state: paused;
+  }
+  .side,
+  .index {
+    animation: rise 1.2s var(--ease-out-soft) 0.8s both;
+  }
+  .frame-wrap {
+    animation: frameIn 1.6s var(--ease-out-soft) 0.2s both;
+  }
+
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes frameIn {
+    from {
+      opacity: 0;
+      clip-path: inset(12% 12% 12% 12%);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(-40% -40% -40% -40%);
+    }
+  }
+
+  /* ── tablet / phone ── */
+  @media (max-width: 1100px) {
+    .index {
+      width: 190px;
+    }
+  }
+  @media (max-width: 900px) {
+    .reel {
+      min-height: 600px;
+    }
+    .frame-wrap {
+      height: auto;
+      width: min(74vw, 46svh);
+      top: 48%;
+    }
+    .headline {
+      font-size: min(11.5vw, 90px);
+    }
+    .hud.bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      font-size: 9.5px;
+    }
+    .l1 {
+      top: 12%;
+    }
+    .l2 {
+      bottom: 22%;
+    }
+    .side,
+    .index {
+      display: none;
+    }
+    .bars {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .bars li {
+      height: 2px;
+      background: rgba(244, 239, 230, 0.2);
+      overflow: hidden;
+    }
+    .corner {
+      display: none;
+    }
+    .ctas {
+      left: 0;
+      right: 0;
+      justify-content: center;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    .ctas .btn {
+      padding: 0 1.25em;
+      letter-spacing: 0.12em;
+    }
+  }
+  @media (max-width: 900px) and (max-height: 700px) {
+    .frame-wrap {
+      width: min(62vw, 40svh);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rec i {
+      animation: none;
+    }
+  }
+</style>
