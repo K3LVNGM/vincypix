@@ -46,10 +46,8 @@ const sw: Dict = {
   home: {
     heroEyebrow: 'Mpiga Picha · Arusha, Tanzania',
     heroWord: 'VINCY',
-    heroTitle: ['Kila hadithi,', 'kwenye fremu.'],
-    heroNow: 'Inaonyesha',
-    heroPause: 'Simamisha picha',
-    heroPlay: 'Endelea na picha',
+    heroTagline: 'Harusi, wanyamapori na picha za watu — zilizopigwa kwa subira, mwanga halisi na jicho la kitamaduni.',
+    heroScroll: 'Shuka chini',
     heroLine: 'Harusi · Safari · Makampuni · Studio',
     statementLabel: 'Simulizi kwa mwanga',
     statement: ['KUTOKA', '[pill1] SERENGETI', 'HADI SIKU [pill2]', 'YA HARUSI YAKO'],

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Intro from '../components/Intro.astro';
-import HeroReel from '../components/HeroReel.astro';
+import HeroClassic from '../components/HeroClassic.astro';
 import Statement from '../components/Statement.astro';
 import ServiceCards from '../components/ServiceCards.astro';
 import HorizontalGallery from '../components/HorizontalGallery.astro';
@@ -18,7 +18,7 @@ const d = t(lang);
 
 <BaseLayout lang={lang}>
   <Intro lang={lang} />
-  <HeroReel lang={lang} />
+  <HeroClassic lang={lang} />
   <Statement
     label={d.home.statementLabel}
     lines={d.home.statement}

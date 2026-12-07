@@ -1,0 +1,231 @@
+---
+/*
+ * Home hero: minimal and classic.
+ * One large photograph, the name set in Bodoni, a single line of text and two quiet links.
+ * Motion is limited to the name rising in and the photograph fading up once.
+ */
+import { Image } from 'astro:assets';
+import { img, photos } from '../data/photos';
+import { t, href, pick, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const file = 'elephant-portrait.jpg';
+const photo = photos.find((p) => p.file === file)!;
+---
+
+<section class="hero" data-onready aria-labelledby="heroTitle">
+  <div class="text">
+    <p class="label eyebrow">{d.home.heroEyebrow}</p>
+    <h1 id="heroTitle" class="display name" data-split="load" data-delay="0.25" data-stagger="0.07">
+      {d.home.heroWord}
+    </h1>
+    <p class="tagline">{d.home.heroTagline}</p>
+    <div class="links">
+      <a href={href('/portfolio', lang)} class="link label">{d.common.viewPortfolio} <span aria-hidden="true">→</span></a>
+      <a href={href('/contact', lang)} class="link label">{d.nav.book} <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="label scroll" aria-hidden="true">{d.home.heroScroll}<i></i></p>
+  </div>
+
+  <figure class="photo">
+    <div class="frame">
+      <Image
+        src={img(file)}
+        alt={pick(photo.title, lang)}
+        widths={[480, 720, 900]}
+        sizes="(max-width: 860px) 92vw, 42vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <figcaption class="label">
+      {pick(photo.title, lang)} <span aria-hidden="true">—</span> {pick(photo.place, lang)}
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto);
+    align-items: end;
+    gap: clamp(32px, 6vw, 110px);
+    min-height: 100svh;
+    padding: calc(var(--pad) * 0.55 + 96px) var(--pad) calc(var(--pad) * 1.1);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .text {
+    display: grid;
+    align-content: end;
+    gap: 0;
+    padding-bottom: 2.4em;
+  }
+  .eyebrow {
+    color: var(--color-rust);
+    margin-bottom: 1.4rem;
+  }
+  .name {
+    margin: 0;
+    font-size: clamp(72px, 13.5vw, 230px);
+    line-height: 0.82;
+    letter-spacing: 0.01em;
+    margin-left: -0.04em;
+  }
+  .tagline {
+    max-width: 30ch;
+    margin: 2rem 0 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(19px, 1.6vw, 25px);
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--color-ink) 82%, transparent);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 36px;
+    margin-top: 2.2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    max-width: 30rem;
+  }
+  .link {
+    color: var(--color-ink);
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-bottom: 3px;
+    transition: background-size 0.5s var(--ease-out-soft);
+  }
+  .link:hover,
+  .link:focus-visible {
+    background-size: 100% 1px;
+  }
+  .link span {
+    display: inline-block;
+    transition: transform 0.4s var(--ease-out-soft);
+  }
+  .link:hover span {
+    transform: translateX(4px);
+  }
+  .scroll {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 3.4rem;
+    color: var(--color-dim);
+  }
+  .scroll i {
+    width: 48px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .photo {
+    margin: 0;
+    height: calc(100svh - var(--pad) * 1.65 - 96px);
+    min-height: 460px;
+    max-height: 980px;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 12px;
+  }
+  .frame {
+    height: 100%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--color-paper-2);
+  }
+  .frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    color: var(--color-dim);
+    padding-right: 72px;
+  }
+
+  /* one quiet entrance, after the intro film */
+  .eyebrow,
+  .tagline,
+  .links,
+  .scroll,
+  figcaption {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 1.2s var(--ease-out-soft),
+      transform 1.2s var(--ease-out-soft);
+  }
+  .frame img {
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+      opacity 1.8s var(--ease-out-soft),
+      transform 2.4s var(--ease-out-soft);
+  }
+  .hero:global(.ready) :is(.eyebrow, .tagline, .links, .scroll, figcaption) {
+    opacity: 1;
+    transform: none;
+  }
+  .hero:global(.ready) .frame img {
+    opacity: 1;
+    transform: none;
+  }
+  .hero:global(.ready) .eyebrow {
+    transition-delay: 0.1s;
+  }
+  .hero:global(.ready) .tagline {
+    transition-delay: 0.7s;
+  }
+  .hero:global(.ready) .links {
+    transition-delay: 0.85s;
+  }
+  .hero:global(.ready) :is(.scroll, figcaption) {
+    transition-delay: 1.1s;
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      align-items: start;
+      gap: 36px;
+      min-height: 0;
+      padding-top: calc(var(--pad) * 0.55 + 84px);
+    }
+    .text {
+      padding-bottom: 0;
+    }
+    .name {
+      font-size: min(27vw, 150px);
+    }
+    .tagline {
+      margin-top: 1.4rem;
+    }
+    .scroll {
+      display: none;
+    }
+    .photo {
+      height: auto;
+      min-height: 0;
+    }
+    .frame {
+      height: auto;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero :is(.eyebrow, .tagline, .links, .scroll, figcaption),
+    .frame img {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
