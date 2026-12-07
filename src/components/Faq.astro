@@ -1,0 +1,80 @@
+---
+interface Props {
+  title: string;
+  items: { q: string; a: string }[];
+}
+const { title, items } = Astro.props;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+};
+---
+
+<div class="faq grid gap-10 md:grid-cols-[1fr_2fr]">
+  <h2 class="display text-[clamp(32px,4.4vw,64px)]" data-split>{title}</h2>
+  <div>
+    {
+      items.map((i) => (
+        <details data-reveal="up">
+          <summary class="serif">
+            {i.q}
+            <span aria-hidden="true" class="plus" />
+          </summary>
+          <p>{i.a}</p>
+        </details>
+      ))
+    }
+  </div>
+</div>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+<style>
+  details {
+    border-top: 1px solid rgba(67, 40, 42, 0.2);
+  }
+  details:last-child {
+    border-bottom: 1px solid rgba(67, 40, 42, 0.2);
+  }
+  summary {
+    position: relative;
+    list-style: none;
+    cursor: pointer;
+    padding: 24px 48px 24px 0;
+    font-size: clamp(19px, 1.7vw, 24px);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .plus {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    translate: 0 -50%;
+  }
+  .plus::before,
+  .plus::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: currentColor;
+    transition: transform 0.4s var(--ease-out-soft);
+  }
+  .plus::after {
+    transform: rotate(90deg);
+  }
+  details[open] .plus::after {
+    transform: rotate(0);
+  }
+  details p {
+    padding: 0 48px 26px 0;
+    font-size: 15px;
+    line-height: 1.7;
+    opacity: 0.78;
+  }
+</style>

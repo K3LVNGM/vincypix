@@ -1,0 +1,78 @@
+---
+/* Inner-page hero: full-bleed photo, letter-rise title, curtain reveal. */
+import { Image } from 'astro:assets';
+import { img } from '../data/photos';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  photo: string;
+  position?: string;
+  video?: string;
+}
+const { eyebrow, title, lead, photo, position = '50% 50%', video } = Astro.props;
+---
+
+<section class="ph theme-dark">
+  <div class="bg" data-parallax="0.2">
+    {
+      video ? (
+        <video autoplay muted loop playsinline preload="metadata" poster={img(photo).src} style={`object-position:${position}`}>
+          <source src={video} type="video/mp4" />
+        </video>
+      ) : (
+        <Image
+          src={img(photo)}
+          alt=""
+          widths={[900, 1600, 2400]}
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
+          style={`object-position:${position}`}
+        />
+      )
+    }
+  </div>
+  <div class="shade"></div>
+  <div class="wrap relative flex min-h-[100svh] flex-col justify-end pb-[10vh] pt-40">
+    <p class="label text-gold">{eyebrow}</p>
+    <h1 class="display mt-6 max-w-6xl text-[clamp(44px,8.4vw,150px)]" data-split="load" data-delay="0.15">{title}</h1>
+    <p class="mt-8 max-w-xl text-[15px] leading-relaxed text-ivory/85 lead">{lead}</p>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .ph {
+    position: relative;
+    overflow: hidden;
+  }
+  .bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .bg :global(img),
+  .bg video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(14, 12, 11, 0.9) 5%, rgba(14, 12, 11, 0.15) 60%),
+      linear-gradient(to bottom, rgba(14, 12, 11, 0.55), transparent 30%);
+  }
+  .lead {
+    animation: rise 1.2s var(--ease-out-soft) 0.9s both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+</style>

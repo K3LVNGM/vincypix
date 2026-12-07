@@ -1,0 +1,199 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import PackageCards from '../components/PackageCards.astro';
+import Gallery from '../components/Gallery.astro';
+import CTA from '../components/CTA.astro';
+import { img } from '../data/photos';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const s = d.safari;
+// 0 = wet, 1 = good, 2 = best (northern Tanzania, general guide)
+const season = [2, 2, 1, 0, 0, 2, 2, 2, 2, 2, 1, 1];
+---
+
+<BaseLayout lang={lang} title={s.title} description={s.lead} dark>
+  <PageHero eyebrow={s.eyebrow} title={s.title} lead={s.lead} photo="dust.webp" position="50% 40%">
+    <ul class="mt-10 flex flex-wrap gap-2" aria-label={s.parksLabel}>
+      {s.parks.map((p) => <li class="park label">{p}</li>)}
+    </ul>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap grid items-center gap-12 md:grid-cols-2">
+      <div class="media" data-reveal="img">
+        <Image src={img('lion-gaze.webp')} alt={s.serengetiTitle} widths={[700, 1200]} sizes="(min-width: 768px) 50vw, 100vw" />
+      </div>
+      <div>
+        <p class="label text-gold" data-reveal="up">01</p>
+        <h2 class="display mt-5 text-[clamp(40px,6vw,96px)]" data-split>{s.serengetiTitle}</h2>
+        <p class="mt-6 text-[15px] leading-relaxed text-ivory/80" data-reveal="up">{s.serengetiText}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kili">
+    <div class="bg" data-parallax="0.2">
+      <Image src={img('census.webp')} alt="" widths={[1000, 1800]} sizes="100vw" />
+    </div>
+    <div class="shade"></div>
+    <div class="wrap relative grid min-h-[90svh] content-end gap-6 pb-[10vh]">
+      <p class="label text-gold" data-reveal="up">02 · 5,895 m</p>
+      <h2 class="display text-[clamp(44px,8vw,140px)]" data-split>{s.kiliTitle}</h2>
+      <p class="max-w-xl text-[15px] leading-relaxed text-ivory/85" data-reveal="up">{s.kiliText}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid gap-16 md:grid-cols-[1.2fr_1fr]">
+      <div>
+        <h2 class="serif text-3xl" data-reveal="up">{s.seasonsTitle}</h2>
+        <ol class="months mt-8" data-reveal="up">
+          {
+            s.months.map((m, i) => (
+              <li class={`m s${season[i]}`}>
+                <span class="bar" />
+                <span class="label">{m}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="mt-6 flex flex-wrap gap-5 text-xs text-ivory/70">
+          <span><i class="dot s2"></i>{s.seasonLegend.best}</span>
+          <span><i class="dot s1"></i>{s.seasonLegend.good}</span>
+          <span><i class="dot s0"></i>{s.seasonLegend.wet}</span>
+        </p>
+        <p class="mt-6 text-sm leading-relaxed text-ivory/70" data-reveal="up">{s.seasonNotes}</p>
+      </div>
+      <div>
+        <h2 class="serif text-3xl" data-reveal="up">{s.factsTitle}</h2>
+        <dl class="facts mt-8" data-reveal="up">
+          {
+            s.facts.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="mt-10 rounded-md border border-ivory/15 p-6" data-reveal="up">
+          <p class="label text-gold">{s.ethicsTitle}</p>
+          <p class="mt-3 text-sm leading-relaxed text-ivory/75">{s.ethics}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0" id="packages">
+    <div class="wrap"><PackageCards lang={lang} service="safari" title={s.packagesTitle} dark /></div>
+  </section>
+
+  <section class="section pt-0">
+    <div class="wrap"><Gallery lang={lang} category="safari" dark /></div>
+  </section>
+
+  <CTA lang={lang} photo="elephant-calf-sunset.jpg" />
+</BaseLayout>
+
+<style>
+  .park {
+    padding: 8px 14px;
+    border: 1px solid rgba(244, 239, 230, 0.3);
+    border-radius: 999px;
+    color: rgba(244, 239, 230, 0.85);
+  }
+  .media {
+    overflow: hidden;
+    border-radius: 4px;
+    aspect-ratio: 4 / 5;
+  }
+  .media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .kili {
+    position: relative;
+    overflow: hidden;
+  }
+  .kili .bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .kili .bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .kili .shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(14, 12, 11, 0.92), rgba(14, 12, 11, 0.15) 70%);
+  }
+  .months {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 4px;
+    align-items: end;
+    height: 140px;
+  }
+  .m {
+    display: grid;
+    gap: 8px;
+    align-content: end;
+    height: 100%;
+    text-align: center;
+  }
+  .m .label {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: rgba(244, 239, 230, 0.6);
+  }
+  .bar {
+    display: block;
+    border-radius: 2px;
+  }
+  .s2 .bar,
+  .dot.s2 {
+    height: 100px;
+    background: var(--color-gold);
+  }
+  .s1 .bar,
+  .dot.s1 {
+    height: 64px;
+    background: rgba(201, 161, 91, 0.5);
+  }
+  .s0 .bar,
+  .dot.s0 {
+    height: 28px;
+    background: rgba(244, 239, 230, 0.18);
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px !important;
+    margin-right: 8px;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  .facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-top: 1px solid rgba(244, 239, 230, 0.15);
+    font-size: 14px;
+  }
+  .facts dd {
+    color: var(--color-gold);
+    text-align: right;
+  }
+</style>

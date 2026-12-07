@@ -1,0 +1,282 @@
+---
+/*
+ * Drag-to-rotate 3D photo sphere, remixed from MotionSites "Nature Portfolio" (free).
+ * Cards sit on a Fibonacci sphere around the title; momentum on release; click opens the matching gallery item.
+ */
+import { getImage } from 'astro:assets';
+import { img, photos } from '../data/photos';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const cards = await Promise.all(
+  photos.map(async (p, i) => {
+    const im = await getImage({ src: img(p.file), width: 360, format: 'webp', quality: 72 });
+    return { src: im.src, tall: !!p.tall, title: p.title[lang], i };
+  }),
+);
+---
+
+<section class="sphere theme-dark" aria-label={d.portfolio.title}>
+  <div class="stage" id="sphereStage">
+    <div class="world" id="sphereWorld">
+      <div class="orb" id="sphereOrb">
+        {
+          cards.map((c) => (
+            <div class:list={['card', { tall: c.tall }]} data-idx={c.i}>
+              <figure>
+                <img src={c.src} alt="" loading="lazy" decoding="async" draggable="false" />
+              </figure>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <div class="vig"></div>
+  <h1 class="headline display" data-split="load" data-delay="0.3">{d.portfolio.title}</h1>
+  <div class="hud">
+    <p class="label text-gold">{d.portfolio.eyebrow}</p>
+    <p class="cue label"><s></s>{d.common.drag}</p>
+  </div>
+</section>
+
+<script>
+  const stage = document.getElementById('sphereStage');
+  if (stage) {
+    const world = document.getElementById('sphereWorld')!;
+    const cards = [...stage.querySelectorAll<HTMLElement>('.card')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const N = cards.length;
+    const GA = Math.PI * (3 - Math.sqrt(5));
+    const vecs = cards.map((_, i) => {
+      const y = 1 - (i / (N - 1)) * 2;
+      const rad = Math.sqrt(Math.max(0, 1 - y * y));
+      const th = i * GA;
+      return { x: Math.cos(th) * rad, y, z: Math.sin(th) * rad };
+    });
+    let R = 300;
+    const layout = () => {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      const hr = w <= 640 ? 0.4 : 0.44;
+      R = Math.max(120, Math.min(470, h * hr, w * 0.55));
+      const cw = Math.round(Math.max(72, R * 0.47));
+      stage.style.setProperty('--cw', cw + 'px');
+      stage.style.perspective = (w <= 640 ? 760 : 1150) + 'px';
+      cards.forEach((c, i) => {
+        const v = vecs[i];
+        const lat = (Math.asin(v.y) * 180) / Math.PI;
+        const lon = (Math.atan2(v.x, v.z) * 180) / Math.PI;
+        c.style.transform = `translate3d(${v.x * R}px, ${-v.y * R}px, ${v.z * R}px) rotateY(${lon}deg) rotateX(${lat}deg)`;
+      });
+    };
+    layout();
+    new ResizeObserver(layout).observe(stage);
+
+    let spin = 0,
+      tilt = -6,
+      velX = reduced ? 0 : 0.08,
+      velY = 0,
+      dragging = false,
+      lastX = 0,
+      lastY = 0,
+      moved = 0;
+    const toRad = Math.PI / 180;
+
+    const frame = () => {
+      if (!dragging) {
+        spin += velX;
+        tilt += velY;
+        velX = velX * 0.95 + (reduced ? 0 : 0.08) * 0.05; // settle back to a slow drift
+        velY *= 0.9;
+      }
+      tilt = Math.max(-32, Math.min(32, tilt));
+      world.style.transform = `rotateY(${spin}deg) rotateX(${tilt}deg)`;
+      // depth shading
+      const sy = spin * toRad,
+        sx = tilt * toRad;
+      cards.forEach((c, i) => {
+        const v = vecs[i];
+        const z1 = -v.x * Math.sin(sy) + v.z * Math.cos(sy);
+        const zf = -(-v.y) * Math.sin(sx) + z1 * Math.cos(sx);
+        const base = 0.14 + 0.86 * Math.pow((zf + 1) / 2, 0.85);
+        c.style.setProperty('--d', (1 - base).toFixed(2));
+      });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      moved = 0;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (e.pointerType !== 'touch') stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX,
+        dy = e.clientY - lastY;
+      if (e.pointerType === 'touch' && moved < 10 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        dragging = false;
+        return;
+      }
+      moved += Math.abs(dx) + Math.abs(dy);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      velX = dx * 0.13;
+      velY = -dy * 0.13;
+      spin += velX;
+      tilt += velY;
+    });
+    const end = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      if (moved < 6) {
+        const card = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement)?.closest<HTMLElement>('.card');
+        if (card) {
+          const items = document.querySelectorAll<HTMLAnchorElement>('.gal .g-item');
+          items[Number(card.dataset.idx)]?.click();
+        }
+      }
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', () => (dragging = false));
+  }
+</script>
+
+<style>
+  .sphere {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    background: #000;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    perspective: 1150px;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+  }
+  .stage:active {
+    cursor: grabbing;
+  }
+  .world,
+  .orb {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+  }
+  .orb {
+    top: 0;
+    left: 0;
+  }
+  .card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--cw);
+    height: calc(var(--cw) / 1.5);
+    margin: calc(var(--cw) / -3) 0 0 calc(var(--cw) / -2);
+  }
+  .card.tall {
+    height: calc(var(--cw) * 1.25);
+    margin-top: calc(var(--cw) * -0.625);
+  }
+  .card figure {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #0b0b0b;
+    transition: transform 0.5s ease;
+  }
+  .card:hover figure {
+    transform: scale(1.05);
+  }
+  .card figure::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, var(--d, 0));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  }
+  .card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .headline {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(80vw, 900px);
+    translate: -50% -50%;
+    text-align: center;
+    font-size: clamp(34px, 6vw, 92px);
+    line-height: 0.98;
+    color: #fff;
+    text-shadow: 0 2px 40px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .vig {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 88% 92% at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.3) 80%, rgba(0, 0, 0, 0.78) 100%);
+  }
+  .hud {
+    position: absolute;
+    inset: auto var(--pad) calc(var(--pad) + env(safe-area-inset-bottom)) var(--pad);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .cue {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(244, 239, 230, 0.5);
+  }
+  .cue s {
+    position: relative;
+    width: 44px;
+    height: 1px;
+    overflow: hidden;
+    background: rgba(244, 239, 230, 0.28);
+  }
+  .cue s::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #f4efe6;
+    animation: sweep 2.6s ease infinite;
+  }
+  @keyframes sweep {
+    0% {
+      transform: translateX(-100%);
+    }
+    55% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+</style>

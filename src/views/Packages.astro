@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import PackageCards from '../components/PackageCards.astro';
+import CTA from '../components/CTA.astro';
+import { t, href, type Lang } from '../i18n';
+import { packages, type ServiceKey } from '../data/packages';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const order: ServiceKey[] = ['weddings', 'safari', 'corporate', 'events', 'studio'];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'OfferCatalog',
+  name: 'VincyPix packages',
+  itemListElement: order.flatMap((s) =>
+    packages[s].map((p) => ({
+      '@type': 'Offer',
+      name: p.name[lang],
+      description: p.summary[lang],
+      price: p.tzs,
+      priceCurrency: 'TZS',
+      category: s,
+    })),
+  ),
+};
+---
+
+<BaseLayout lang={lang} title={d.nav.packages} description={d.packagesPage.lead} schema={schema}>
+  <PageHero eyebrow={d.packagesPage.eyebrow} title={d.packagesPage.title} lead={d.packagesPage.lead} photo="elephant-hero.jpg" position="50% 60%">
+    <nav class="mt-10 flex flex-wrap gap-2" aria-label={d.nav.packages}>
+      {order.map((s) => <a href={`#${s}`} class="jump label">{d.services[s].title}</a>)}
+    </nav>
+  </PageHero>
+
+  {
+    order.map((s, i) => (
+      <section id={s} class:list={['section', { 'theme-dark': i % 2 === 1 }]}>
+        <div class="wrap">
+          <PackageCards lang={lang} service={s} title={d.services[s].title} dark={i % 2 === 1} />
+          <a href={href(`/${s}`, lang)} class="link-underline mt-6 inline-block text-sm">
+            {d.common.learnMore} →
+          </a>
+        </div>
+      </section>
+    ))
+  }
+
+  <CTA lang={lang} />
+</BaseLayout>
+
+<style>
+  .jump {
+    padding: 10px 16px;
+    border: 1px solid rgba(244, 239, 230, 0.3);
+    border-radius: 999px;
+    transition: background 0.3s, color 0.3s;
+  }
+  .jump:hover {
+    background: var(--color-ivory);
+    color: var(--color-night);
+  }
+</style>

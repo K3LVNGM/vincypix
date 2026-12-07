@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Intro from '../components/Intro.astro';
+import HeroElephant from '../components/HeroElephant.astro';
+import Statement from '../components/Statement.astro';
+import ServiceCards from '../components/ServiceCards.astro';
+import HorizontalGallery from '../components/HorizontalGallery.astro';
+import HomeBlocks from '../components/HomeBlocks.astro';
+import CTA from '../components/CTA.astro';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<BaseLayout lang={lang}>
+  <Intro lang={lang} />
+  <HeroElephant lang={lang} />
+  <Statement
+    label={d.home.statementLabel}
+    lines={d.home.statement}
+    pills={['elephant-acacia.jpg', 'gown-ivory.webp']}
+    text={d.home.intro}
+  />
+  <ServiceCards lang={lang} />
+  <HorizontalGallery
+    lang={lang}
+    files={['dust.webp', 'gown-sage.webp', 'lion-gaze.webp', 'night-shared.webp', 'census.webp', 'corp-profile.webp', 'elephant-portrait.jpg', 'night-umbrella.webp', 'listening.webp']}
+  />
+  <HomeBlocks lang={lang} />
+  <CTA lang={lang} />
+</BaseLayout>

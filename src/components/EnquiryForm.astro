@@ -1,0 +1,260 @@
+---
+/* Smart enquiry form: fields adapt to the chosen service. Posts to the Worker at /api/enquiry. */
+import { t, type Lang } from '../i18n';
+import { packages, fmtTZS } from '../data/packages';
+import { site } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const f = d.contact.form;
+const services = ['weddings', 'safari', 'corporate', 'events', 'studio'] as const;
+const pkgOptions = Object.fromEntries(
+  services.map((s) => [s, packages[s].map((p) => ({ id: p.id, label: `${p.name[lang]} — ${fmtTZS(p.tzs)}` }))]),
+);
+const labels = {
+  location: f.location,
+  locationSafari: f.locationSafari,
+  group: f.group,
+  groupSafari: f.groupSafari,
+  groupCorporate: f.groupCorporate,
+  sending: f.sending,
+  submit: f.submit,
+  success: f.success,
+  error: f.error,
+  none: f.packageNone,
+};
+---
+
+<form id="enquiry" class="enq" method="post" action="/api/enquiry" novalidate data-labels={JSON.stringify(labels)} data-pkgs={JSON.stringify(pkgOptions)}>
+  <input type="hidden" name="lang" value={lang} />
+  <div class="hp" aria-hidden="true">
+    <label>Website <input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <fieldset>
+    <legend class="label">{f.service}</legend>
+    <div class="svc">
+      {
+        [...services, 'other' as const].map((s, i) => (
+          <label class="svc-opt">
+            <input type="radio" name="service" value={s} checked={i === 0} required />
+            <span>{s === 'other' ? f.other : d.services[s].title}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="grid gap-x-6 sm:grid-cols-2">
+    <label class="field sm:col-span-2" id="pkgField">
+      <span class="label">{f.package}</span>
+      <select name="package" id="pkgSelect">
+        <option value="">{f.packageNone}</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="label">{f.name} *</span>
+      <input name="name" required minlength="2" autocomplete="name" />
+    </label>
+    <label class="field">
+      <span class="label">{f.email} *</span>
+      <input name="email" type="email" required autocomplete="email" />
+    </label>
+    <label class="field">
+      <span class="label">{f.phone}</span>
+      <input name="phone" type="tel" autocomplete="tel" placeholder="+255" />
+    </label>
+    <label class="field">
+      <span class="label">{f.date}</span>
+      <input name="event_date" type="date" />
+    </label>
+    <label class="field">
+      <span class="label" id="locLabel">{f.location}</span>
+      <input name="location" />
+    </label>
+    <label class="field">
+      <span class="label" id="groupLabel">{f.group}</span>
+      <input name="group_size" />
+    </label>
+    <label class="field sm:col-span-2">
+      <span class="label">{f.message}</span>
+      <textarea name="message" rows="5" placeholder={f.messagePh}></textarea>
+    </label>
+  </div>
+
+  <div class="cf-turnstile mt-4" data-sitekey={site.turnstileSiteKey} data-theme="light" data-language={lang}></div>
+
+  <div class="mt-8 flex flex-wrap items-center gap-6">
+    <button type="submit" class="btn btn-solid" data-magnetic><span id="submitTxt">{f.submit}</span><span class="arrow">→</span></button>
+    <p class="text-xs opacity-60">{f.privacy}</p>
+  </div>
+  <p id="formStatus" class="status" role="status" aria-live="polite"></p>
+</form>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  const form = document.getElementById('enquiry') as HTMLFormElement | null;
+  if (form) {
+    const L = JSON.parse(form.dataset.labels!);
+    const P = JSON.parse(form.dataset.pkgs!) as Record<string, { id: string; label: string }[]>;
+    const sel = form.querySelector<HTMLSelectElement>('#pkgSelect')!;
+    const pkgField = form.querySelector<HTMLElement>('#pkgField')!;
+    const loc = form.querySelector('#locLabel')!;
+    const grp = form.querySelector('#groupLabel')!;
+    const status = form.querySelector<HTMLElement>('#formStatus')!;
+    const submitTxt = form.querySelector('#submitTxt')!;
+
+    const sync = (wantPkg?: string) => {
+      const svc = (form.querySelector('input[name=service]:checked') as HTMLInputElement)?.value;
+      const opts = P[svc] || [];
+      pkgField.hidden = !opts.length;
+      sel.innerHTML = `<option value="">${L.none}</option>` + opts.map((o) => `<option value="${o.id}">${o.label}</option>`).join('');
+      if (wantPkg) sel.value = wantPkg;
+      loc.textContent = svc === 'safari' ? L.locationSafari : L.location;
+      grp.textContent = svc === 'safari' ? L.groupSafari : svc === 'corporate' ? L.groupCorporate : L.group;
+    };
+    form.querySelectorAll('input[name=service]').forEach((r) => r.addEventListener('change', () => sync()));
+
+    const q = new URLSearchParams(location.search);
+    const wantSvc = q.get('service');
+    if (wantSvc) {
+      const r = form.querySelector<HTMLInputElement>(`input[name=service][value="${wantSvc}"]`);
+      if (r) r.checked = true;
+    }
+    sync(q.get('package') || undefined);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = 'status';
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      btn.disabled = true;
+      submitTxt.textContent = L.sending;
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const out = await res.json().catch(() => ({ ok: false }));
+        if (!res.ok || !out.ok) throw new Error(out.error || 'failed');
+        form.reset();
+        sync();
+        status.textContent = L.success;
+        status.classList.add('ok');
+      } catch {
+        status.textContent = L.error;
+        status.classList.add('err');
+      } finally {
+        btn.disabled = false;
+        submitTxt.textContent = L.submit;
+        (window as any).turnstile?.reset();
+      }
+    });
+  }
+</script>
+
+<style>
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 28px;
+  }
+  legend {
+    margin-bottom: 14px;
+  }
+  .svc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .svc-opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .svc-opt span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(67, 40, 42, 0.25);
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+      background 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .svc-opt input:checked + span {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    border-color: var(--color-ink);
+  }
+  .svc-opt input:focus-visible + span {
+    outline: 2px solid var(--color-rust);
+    outline-offset: 3px;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .field[hidden] {
+    display: none;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 2px;
+    border: 0;
+    border-bottom: 1px solid rgba(67, 40, 42, 0.3);
+    background: transparent;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-ink);
+    border-radius: 0;
+    transition: border-color 0.3s;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--color-rust);
+  }
+  .field input:user-invalid {
+    border-color: #b3261e;
+  }
+  .status {
+    margin-top: 20px;
+    font-size: 15px;
+  }
+  .status:global(.ok) {
+    padding: 16px 18px;
+    border-radius: 6px;
+    background: #e3eddc;
+    color: #24452a;
+  }
+  .status:global(.err) {
+    padding: 16px 18px;
+    border-radius: 6px;
+    background: #f6dfdc;
+    color: #7a1f16;
+  }
+</style>

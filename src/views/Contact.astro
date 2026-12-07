@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { t, type Lang } from '../i18n';
+import { site, waLink } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const c = d.contact;
+---
+
+<BaseLayout lang={lang} title={d.nav.contact} description={c.lead}>
+  <section class="section pt-40">
+    <div class="wrap grid gap-16 lg:grid-cols-[1fr_1.4fr]">
+      <div>
+        <p class="label text-rust">{c.eyebrow}</p>
+        <h1 class="display mt-6 text-[clamp(44px,7vw,112px)]" data-split="load">{c.title}</h1>
+        <p class="mt-8 max-w-md text-[16px] leading-relaxed text-ink/75">{c.lead}</p>
+
+        <div class="mt-12 grid gap-5" data-reveal="up">
+          <p class="label text-rust">{c.detailsTitle}</p>
+          <a href={waLink()} target="_blank" rel="noopener" class="btn btn-solid w-fit" data-magnetic><span>{d.common.whatsapp}</span><span class="arrow">→</span></a>
+          <ul class="grid gap-2 text-[15px]">
+            <li><a href={`tel:${site.phone.replace(/\s/g, '')}`} class="link-underline">{site.phone}</a></li>
+            <li><a href={`mailto:${site.email}`} class="link-underline">{site.email}</a></li>
+            <li>{site.studioAddress}</li>
+            <li class="text-ink/60">{site.hours[lang]}</li>
+          </ul>
+          <iframe
+            title="Map — Arusha"
+            class="map"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src={`https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&output=embed`}></iframe>
+        </div>
+      </div>
+      <div class="form-card" data-reveal="up">
+        <EnquiryForm lang={lang} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .map {
+    width: 100%;
+    height: 260px;
+    border: 0;
+    border-radius: 6px;
+    filter: grayscale(0.6) sepia(0.2);
+  }
+  .form-card {
+    padding: clamp(24px, 4vw, 56px);
+    border-radius: 8px;
+    background: var(--color-paper-2);
+  }
+</style>
