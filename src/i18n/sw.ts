@@ -55,6 +55,8 @@ const sw: Dict = {
     servicesTitle: 'Njia tano za kusimulia hadithi yako',
     selectedLabel: 'Kazi teule',
     selectedTitle: 'Picha ninazozirudia kila mara',
+    curveLabel: 'Ndani ya picha',
+    curveTitle: 'Nyuso, mwanga na pori',
     manifesto:
       'Picha nzuri hazipigwi tu, zinasubiriwa. Mwanga sahihi, kicheko cha kweli, simba anayegeuza kichwa hatimaye. Ninaleta subira, utulivu na jicho la kuona wakati muhimu — ili wewe ufurahie siku yako na bado uitunze milele.',
     safariLabel: 'Safari za wanyamapori',
