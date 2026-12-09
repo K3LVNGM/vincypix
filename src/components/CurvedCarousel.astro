@@ -1,0 +1,323 @@
+---
+/*
+ * Curved photo carousel: photos sit on the inside of a cylinder, so the ones at the
+ * edges look larger and turn towards you. The strip drifts on its own, speeds up with
+ * page scroll, and can be dragged (with momentum) or moved with the arrow keys.
+ * Every card links to the portfolio.
+ */
+import { getImage } from 'astro:assets';
+import { img, photos } from '../data/photos';
+import { t, href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  files: string[];
+}
+const { lang, files } = Astro.props;
+const d = t(lang);
+const list = files.map((f) => photos.find((p) => p.file === f)!).filter(Boolean);
+const cards = await Promise.all(
+  list.map(async (p) => {
+    const im = await getImage({ src: img(p.file), width: 560, format: 'webp', quality: 76 });
+    return { src: im.src, title: p.title[lang], place: p.place[lang] };
+  }),
+);
+---
+
+<section class="curve" aria-labelledby="curveTitle">
+  <div class="head wrap">
+    <p class="label text-rust" data-reveal="up">{d.home.curveLabel}</p>
+    <h2 id="curveTitle" class="serif title" data-reveal="up">{d.home.curveTitle}</h2>
+  </div>
+
+  <div class="stage" data-curve tabindex="0" aria-roledescription="carousel" aria-label={d.home.curveTitle}>
+    <div class="belt" data-ring>
+      {
+        cards.map((c) => (
+          <a class="card" href={href('/portfolio', lang)} data-card data-cursor={d.common.view} draggable="false">
+            <img src={c.src} alt={c.title} loading="lazy" decoding="async" draggable="false" />
+            <span class="cap">
+              <span class="serif">{c.title}</span>
+              <span class="place">{c.place}</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="cue label"><s></s>{d.common.drag}</p>
+</section>
+
+<style>
+  .curve {
+    position: relative;
+    padding: clamp(72px, 10vw, 140px) 0 clamp(56px, 8vw, 110px);
+    overflow: hidden;
+    background: var(--color-paper);
+  }
+  .head {
+    text-align: center;
+  }
+  .title {
+    margin-top: 18px;
+    font-size: clamp(30px, 3.6vw, 54px);
+    line-height: 1.05;
+    color: var(--color-ink);
+  }
+  .stage {
+    --w: clamp(140px, 16vw, 240px);
+    position: relative;
+    height: calc(var(--w) * 1.25 * 1.6);
+    margin-top: clamp(28px, 5vw, 64px);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+  }
+  @media (max-width: 640px) {
+    .stage {
+      --w: 31vw;
+    }
+  }
+  .stage:focus-visible {
+    outline: 2px solid var(--color-rust);
+    outline-offset: -6px;
+  }
+  .stage.dragging {
+    cursor: grabbing;
+  }
+  .belt {
+    position: absolute;
+    inset: 0;
+  }
+  .card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--w);
+    aspect-ratio: 4 / 5;
+    margin: calc(var(--w) * -0.625) 0 0 calc(var(--w) * -0.5);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--color-paper-2);
+    box-shadow: 0 18px 40px -24px rgba(67, 40, 42, 0.45);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    transition: transform 0.9s var(--ease-out-soft);
+  }
+  .cap {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: 2px;
+    padding: 28px 14px 12px;
+    color: var(--color-ivory);
+    background: linear-gradient(to top, rgba(14, 12, 11, 0.7), transparent);
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.4s var(--ease-out-soft),
+      transform 0.4s var(--ease-out-soft);
+  }
+  .cap .serif {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+  .cap .place {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+  @media (hover: hover) {
+    .stage:not(.dragging) .card:hover img {
+      transform: scale(1.06);
+    }
+    .stage:not(.dragging) .card:hover .cap,
+    .card:focus-visible .cap {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .cue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: clamp(20px, 3vw, 36px);
+    color: rgba(67, 40, 42, 0.55);
+  }
+  .cue s {
+    display: block;
+    width: 36px;
+    height: 1px;
+    background: currentColor;
+    text-decoration: none;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-curve]').forEach((stage) => {
+    const cards = [...stage.querySelectorAll<HTMLElement>('[data-card]')];
+    const N = cards.length;
+    if (!N) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let w = 0; // card width
+    let step = 0; // distance between card centres
+    let half = 0; // half the stage width
+    let total = 0; // length of one full loop
+    const measure = () => {
+      w = cards[0].offsetWidth;
+      step = w + Math.max(14, w * 0.09);
+      half = stage.clientWidth / 2;
+      total = step * N;
+    };
+    measure();
+    addEventListener('resize', measure);
+
+    const DRIFT = reduced ? 0 : -0.45; // px per frame at 60fps, leftwards
+    let offset = 0;
+    let vel = DRIFT;
+    let dragging = false;
+    let moved = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let scrollBoost = 0;
+    let lastScroll = scrollY;
+    let visible = false;
+
+    const wrap = (x: number) => ((((x + total / 2) % total) + total) % total) - total / 2;
+
+    // Cards sit on the inside of a cylinder of radius R, seen from inside it:
+    // the middle card is furthest away, the side cards curve towards you.
+    // Each card starts at the stage centre, so a perspective() at the front of its own
+    // transform shares one vanishing point with the others (no preserve-3d needed).
+    let R = 1;
+    let P = 1;
+    const fit = () => {
+      R = Math.max(half / Math.sin((52 * Math.PI) / 180), w * 1.6);
+      P = Math.round(R * 1.5);
+    };
+    fit();
+    addEventListener('resize', fit);
+
+    const render = () => {
+      for (let i = 0; i < N; i++) {
+        const th = wrap(i * step + offset) / R; // angle on the cylinder, 0 = straight ahead
+        const c = cards[i];
+        if (Math.abs(th) > 1.4) {
+          c.style.opacity = '0';
+          c.style.pointerEvents = 'none';
+          c.tabIndex = -1;
+          continue;
+        }
+        const x = R * Math.sin(th);
+        const z = R * (1 - Math.cos(th));
+        c.style.opacity = '';
+        c.style.pointerEvents = '';
+        c.removeAttribute('tabindex');
+        c.style.zIndex = String(Math.round(z));
+        c.style.transform = `perspective(${P}px) translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${((-th * 180) / Math.PI).toFixed(2)}deg)`;
+      }
+    };
+
+    let prev = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(48, now - prev) / 16.67;
+      prev = now;
+      if (!dragging) {
+        // ease the speed back to the gentle drift after a fling
+        vel += (DRIFT - vel) * 0.035 * dt;
+        scrollBoost *= Math.pow(0.9, dt);
+        offset += (vel + scrollBoost) * dt;
+      }
+      render();
+      if (visible) requestAnimationFrame(tick);
+    };
+
+    new IntersectionObserver(([e]) => {
+      const was = visible;
+      visible = e.isIntersecting;
+      if (visible && !was) {
+        prev = performance.now();
+        requestAnimationFrame(tick);
+      }
+    }).observe(stage);
+    render();
+
+    // Page scroll nudges the strip along
+    addEventListener(
+      'scroll',
+      () => {
+        const dy = scrollY - lastScroll;
+        lastScroll = scrollY;
+        if (visible && !reduced) scrollBoost = Math.max(-14, Math.min(14, scrollBoost - dy * 0.12));
+      },
+      { passive: true },
+    );
+
+    // Drag with momentum
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      moved = 0;
+      lastX = e.clientX;
+      lastT = performance.now();
+      vel = 0;
+      scrollBoost = 0;
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('dragging');
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dx = e.clientX - lastX;
+      offset += dx;
+      moved += Math.abs(dx);
+      vel = (dx / Math.max(1, now - lastT)) * 16.67;
+      lastX = e.clientX;
+      lastT = now;
+      if (!visible) render();
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      vel = Math.max(-40, Math.min(40, vel));
+      stage.classList.remove('dragging');
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    // A drag should not open the link under the pointer
+    stage.addEventListener(
+      'click',
+      (e) => {
+        if (moved > 6) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+
+    // Keyboard: arrows move one card
+    stage.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      vel = (e.key === 'ArrowLeft' ? 1 : -1) * step * 0.035;
+    });
+    // Tabbing to a card brings it towards the centre
+    cards.forEach((c, i) =>
+      c.addEventListener('focus', () => {
+        offset -= wrap(i * step + offset);
+        render();
+      }),
+    );
+  });
+</script>

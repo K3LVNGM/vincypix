@@ -57,6 +57,8 @@ const en = {
     servicesTitle: 'Five ways to tell your story',
     selectedLabel: 'Selected work',
     selectedTitle: 'Frames I keep coming back to',
+    curveLabel: 'In the frame',
+    curveTitle: 'Faces, light and the wild',
     manifesto:
       'Great photographs are not taken, they are waited for. The right light, the honest laugh, the lion that finally turns its head. I bring patience, calm and an eye for the moment that matters — so you can live the day and still keep it forever.',
     safariLabel: 'Wildlife expeditions',

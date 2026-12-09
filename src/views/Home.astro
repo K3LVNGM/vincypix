@@ -4,6 +4,7 @@ import Intro from '../components/Intro.astro';
 import HeroReel from '../components/HeroReel.astro';
 import Statement from '../components/Statement.astro';
 import ServiceCards from '../components/ServiceCards.astro';
+import CurvedCarousel from '../components/CurvedCarousel.astro';
 import HorizontalGallery from '../components/HorizontalGallery.astro';
 import HomeBlocks from '../components/HomeBlocks.astro';
 import CTA from '../components/CTA.astro';
@@ -24,6 +25,10 @@ const d = t(lang);
     lines={d.home.statement}
     pills={['elephant-acacia.jpg', 'gown-ivory.webp']}
     text={d.home.intro}
+  />
+  <CurvedCarousel
+    lang={lang}
+    files={['night-cafe.webp', 'gown-ivory.webp', 'lion-gaze.webp', 'night-umbrella.webp', 'corp-profile.webp', 'night-river.webp', 'elephant-portrait.jpg', 'night-scarf.webp', 'gown-champagne.webp', 'corp-back.webp', 'night-lamp.webp', 'herd.webp']}
   />
   <ServiceCards lang={lang} />
   <HorizontalGallery
