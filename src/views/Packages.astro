@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
 import PackageCards from '../components/PackageCards.astro';
 import CTA from '../components/CTA.astro';
-import { t, href, type Lang } from '../i18n';
+import { t, type Lang } from '../i18n';
 import { packages, type ServiceKey } from '../data/packages';
 
 interface Props {
@@ -30,37 +29,39 @@ const schema = {
 ---
 
 <BaseLayout lang={lang} title={d.nav.packages} description={d.packagesPage.lead} schema={schema}>
-  <PageHero eyebrow={d.packagesPage.eyebrow} title={d.packagesPage.title} lead={d.packagesPage.lead} photo="elephant-hero.jpg" position="50% 60%">
-    <nav class="mt-10 flex flex-wrap gap-2" aria-label={d.nav.packages}>
-      {order.map((s) => <a href={`#${s}`} class="jump label">{d.services[s].title}</a>)}
+  <div class="wrap top">
+    <h1>{d.packagesPage.title}</h1>
+    <p class="lead">{d.packagesPage.lead}</p>
+    <nav aria-label={d.nav.packages}>
+      {order.map((s) => <a href={`#${s}`}>{d.services[s].title}</a>)}
     </nav>
-  </PageHero>
-
+  </div>
   {
-    order.map((s, i) => (
-      <section id={s} class:list={['section', { 'theme-dark': i % 2 === 1 }]}>
-        <div class="wrap">
-          <PackageCards lang={lang} service={s} title={d.services[s].title} dark={i % 2 === 1} />
-          <a href={href(`/${s}`, lang)} class="link-underline mt-6 inline-block text-sm">
-            {d.common.learnMore} →
-          </a>
-        </div>
+    order.map((s) => (
+      <section id={s} class="wrap block">
+        <PackageCards lang={lang} service={s} title={d.services[s].title} />
       </section>
     ))
   }
-
   <CTA lang={lang} />
 </BaseLayout>
 
 <style>
-  .jump {
-    padding: 10px 16px;
-    border: 1px solid rgba(244, 239, 230, 0.3);
-    border-radius: 999px;
-    transition: background 0.3s, color 0.3s;
+  .top {
+    display: grid;
+    gap: 22px;
+    padding-block: clamp(28px, 5vw, 72px) clamp(40px, 5vw, 72px);
   }
-  .jump:hover {
-    background: var(--color-ivory);
-    color: var(--color-night);
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    font-weight: 600;
+  }
+  nav a {
+    padding-block: 8px;
+  }
+  .block {
+    padding-bottom: clamp(56px, 7vw, 104px);
   }
 </style>

@@ -13,48 +13,45 @@ const c = d.contact;
 ---
 
 <BaseLayout lang={lang} title={d.nav.contact} description={c.lead}>
-  <section class="section pt-40">
-    <div class="wrap grid gap-16 lg:grid-cols-[1fr_1.4fr]">
-      <div>
-        <p class="label text-rust">{c.eyebrow}</p>
-        <h1 class="display mt-6 text-[clamp(44px,7vw,112px)]" data-split="load">{c.title}</h1>
-        <p class="mt-8 max-w-md text-[16px] leading-relaxed text-ink/75">{c.lead}</p>
-
-        <div class="mt-12 grid gap-5" data-reveal="up">
-          <p class="label text-rust">{c.detailsTitle}</p>
-          <a href={waLink()} target="_blank" rel="noopener" class="btn btn-solid w-fit" data-magnetic><span>{d.common.whatsapp}</span><span class="arrow">→</span></a>
-          <ul class="grid gap-2 text-[15px]">
-            <li><a href={`tel:${site.phone.replace(/\s/g, '')}`} class="link-underline">{site.phone}</a></li>
-            <li><a href={`mailto:${site.email}`} class="link-underline">{site.email}</a></li>
-            <li>{site.studioAddress}</li>
-            <li class="text-ink/60">{site.hours[lang]}</li>
-          </ul>
-          <iframe
-            title="Map — Arusha"
-            class="map"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            src={`https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&output=embed`}></iframe>
-        </div>
-      </div>
-      <div class="form-card" data-reveal="up">
-        <EnquiryForm lang={lang} />
-      </div>
+  <div class="page">
+    <div class="info">
+      <h1>{c.title}</h1>
+      <p class="lead">{c.lead}</p>
+      <p><a href={waLink()} target="_blank" rel="noopener" class="btn">{d.common.whatsapp}</a></p>
+      <ul>
+        <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li>{site.studioAddress}</li>
+        <li>{site.hours[lang]}</li>
+      </ul>
     </div>
-  </section>
+    <div class="form"><EnquiryForm lang={lang} /></div>
+  </div>
 </BaseLayout>
 
 <style>
-  .map {
-    width: 100%;
-    height: 260px;
-    border: 0;
-    border-radius: 6px;
-    filter: grayscale(0.6) sepia(0.2);
+  .page {
+    display: grid;
   }
-  .form-card {
-    padding: clamp(24px, 4vw, 56px);
-    border-radius: 8px;
-    background: var(--color-paper-2);
+  .info {
+    display: grid;
+    align-content: start;
+    gap: 24px;
+    padding: clamp(28px, 5vw, 72px) var(--pad);
+    background: var(--blossom);
+  }
+  h1 {
+    font-size: clamp(2.6rem, 4.8vw, 5rem);
+  }
+  .info li {
+    padding-block: 4px;
+  }
+  .form {
+    padding: clamp(32px, 5vw, 72px) var(--pad);
+  }
+  @media (min-width: 900px) {
+    .page {
+      grid-template-columns: 2fr 3fr;
+    }
   }
 </style>

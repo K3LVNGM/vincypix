@@ -58,3 +58,11 @@ jobs:
         run: npx wrangler d1 migrations apply vincypix-db --remote
       - name: Deploy to Cloudflare
         run: npx wrangler deploy
+      # Signs staff sessions and gallery PINs. Made once, never shown, never changed.
+      - name: Create the site's secret key if it is missing
+        run: |
+          set -o pipefail
+          secrets=$(npx wrangler secret list --format json)
+          if ! grep -q '"AUTH_SECRET"' <<< "$secrets"; then
+            openssl rand -hex 32 | npx wrangler secret put AUTH_SECRET
+          fi

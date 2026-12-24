@@ -41,7 +41,7 @@ export const packages: Record<ServiceKey, Pkg[]> = {
       tzs: 3_500_000,
       usd: 1_350,
       featured: true,
-      summary: l('Our most-booked package — the full story of your day.', 'Kifurushi kinachopendwa zaidi — simulizi kamili ya siku yako.'),
+      summary: l('Our most-booked package: the full story of your day.', 'Kifurushi kinachopendwa zaidi: simulizi kamili ya siku yako.'),
       features: [
         l('10 hours of coverage', 'Saa 10 za upigaji picha'),
         l('2 photographers', 'Wapiga picha 2'),
@@ -89,9 +89,9 @@ export const packages: Record<ServiceKey, Pkg[]> = {
       name: l('Serengeti Expedition Photographer', 'Mpiga Picha wa Msafara wa Serengeti'),
       tzs: 975_000,
       usd: 380,
-      unit: l('per day · minimum 3 days', 'kwa siku · angalau siku 3'),
+      unit: l('per day, minimum 3 days', 'kwa siku, angalau siku 3'),
       featured: true,
-      summary: l('A dedicated photographer for your whole safari — Great Migration, Big Five, sunrise to sunset.', 'Mpiga picha wako kwa safari nzima — Uhamaji Mkuu, Big Five, kutoka mawio hadi machweo.'),
+      summary: l('A dedicated photographer for your whole safari: Great Migration, Big Five, sunrise to sunset.', 'Mpiga picha wako kwa safari nzima: Uhamaji Mkuu, Big Five, kutoka mawio hadi machweo.'),
       features: [
         l('Travels with your group the whole trip', 'Anasafiri na kundi lenu safari nzima'),
         l('Wildlife + candid travel storytelling', 'Wanyamapori + simulizi za safari'),
@@ -224,7 +224,7 @@ export const packages: Record<ServiceKey, Pkg[]> = {
       usd: 100,
       unit: l('1.5 hours with Vincy', 'saa 1.5 na Vincy'),
       featured: true,
-      summary: l('Up to 8 people — family portraits that end up on the wall.', 'Hadi watu 8 — picha za familia za kutundika ukutani.'),
+      summary: l('Up to 8 people: family portraits that end up on the wall.', 'Hadi watu 8: picha za familia za kutundika ukutani.'),
       features: [
         l('1.5 hours in the studio', 'Saa 1.5 studio'),
         l('Up to 8 people', 'Hadi watu 8'),
@@ -237,7 +237,7 @@ export const packages: Record<ServiceKey, Pkg[]> = {
       name: l('Studio Hire (no photographer)', 'Kukodi Studio (bila mpiga picha)'),
       tzs: 60_000,
       usd: 25,
-      unit: l('per hour · half day TZS 200,000 · full day TZS 350,000', 'kwa saa · nusu siku TZS 200,000 · siku nzima TZS 350,000'),
+      unit: l('per hour; half day TZS 200,000; full day TZS 350,000', 'kwa saa; nusu siku TZS 200,000; siku nzima TZS 350,000'),
       summary: l('For photographers, videographers and creators.', 'Kwa wapiga picha, wapiga video na watengeneza maudhui.'),
       features: [
         l('2 strobes + softboxes, 1 LED panel', 'Strobe 2 + softbox, taa 1 ya LED'),

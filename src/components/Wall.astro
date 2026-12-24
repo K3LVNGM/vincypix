@@ -1,0 +1,136 @@
+---
+/* The photo wall: uncropped photos in justified rows, with an optional filter and a full-screen viewer. */
+import { Image, getImage } from 'astro:assets';
+import { img, photos as all, type Category } from '../data/photos';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  category?: Category;
+  filters?: boolean;
+}
+const { lang, category, filters = false } = Astro.props;
+const d = t(lang);
+const items = await Promise.all(
+  all
+    .filter((p) => !category || p.cat === category)
+    .map(async (p) => {
+      const src = img(p.file);
+      const w = Math.min(2000, src.width);
+      const full = await getImage({ src, width: w, format: 'webp', quality: 82 });
+      return { ...p, src, w, h: Math.round((src.height / src.width) * w), full: full.src };
+    }),
+);
+// A handful of photos cannot fill a row, so they stand together in the middle instead.
+const few = items.reduce((n, p) => n + p.w / p.h, 0) < 3.2;
+const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as const;
+---
+
+<div class="wall-block">
+  {
+    filters && (
+      <div class="filters wrap" role="group" aria-label={d.nav.portfolio}>
+        {cats.map((c) => (
+          <button type="button" data-filter={c} aria-pressed={c === 'all' ? 'true' : 'false'}>
+            {d.portfolio.filters[c]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <div class:list={['wall', { few }]}>
+    {
+      items.map((p, i) => (
+        <a
+          href={p.full}
+          data-cat={p.cat}
+          data-pswp-width={p.w}
+          data-pswp-height={p.h}
+          data-caption={`${p.title[lang]}, ${p.place[lang]}`}
+          target="_blank"
+          style={`--r:${(p.src.width / p.src.height).toFixed(4)};view-transition-name:${filters ? `p${i}` : 'none'}`}
+        >
+          <Image src={p.src} alt={`${p.title[lang]}, ${p.place[lang]}`} widths={[360, 640, 1000]} sizes={p.src.width > p.src.height ? '(min-width: 700px) 45vw, 100vw' : '(min-width: 700px) 20vw, 50vw'} />
+        </a>
+      ))
+    }
+  </div>
+  <p class="wrap small mute note">{d.common.placeholderNote}</p>
+</div>
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import 'photoswipe/style.css';
+
+  document.querySelectorAll<HTMLElement>('.wall-block').forEach((block) => {
+    const box = new PhotoSwipeLightbox({
+      gallery: block.querySelector<HTMLElement>('.wall')!,
+      children: 'a:not([hidden])',
+      pswpModule: () => import('photoswipe'),
+      bgOpacity: 1,
+    });
+    box.on('uiRegister', () => {
+      box.pswp!.ui!.registerElement({
+        name: 'caption',
+        className: 'pswp__caption',
+        appendTo: 'root',
+        onInit: (el) => box.pswp!.on('change', () => (el.textContent = box.pswp!.currSlide?.data.element?.dataset.caption ?? '')),
+      });
+    });
+    box.init();
+
+    const buttons = block.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const show = (want: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === want)));
+      block.querySelectorAll<HTMLElement>('.wall a').forEach((a) => (a.hidden = want !== 'all' && a.dataset.cat !== want));
+    };
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const run = () => show(b.dataset.filter!);
+        document.startViewTransition ? document.startViewTransition(run) : run();
+      }),
+    );
+    const want = new URLSearchParams(location.search).get('cat');
+    if ([...buttons].some((b) => b.dataset.filter === want)) show(want!);
+  });
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    gap: 4px 22px;
+    flex-wrap: wrap;
+    padding-block: 14px;
+  }
+  .filters button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    color: var(--mute);
+  }
+  .filters button[aria-pressed='true'] {
+    color: var(--ink);
+    box-shadow: inset 0 -3px var(--jacaranda);
+  }
+  .few {
+    --row: clamp(220px, 40vw, 600px);
+    justify-content: center;
+    background: var(--grey);
+  }
+  .few::after {
+    content: none;
+  }
+  .few > a {
+    flex-grow: 0;
+  }
+  @media (max-width: 700px) {
+    .few > a {
+      flex-grow: var(--r);
+    }
+  }
+  .note {
+    padding-block: 14px;
+  }
+</style>

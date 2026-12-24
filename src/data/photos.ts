@@ -42,7 +42,6 @@ export const photos: Photo[] = [
   { file: 'night-plum.webp', cat: 'events', title: l('Wool Night', 'Usiku wa Sufu'), place: l('Birthday portraits', 'Picha za kuzaliwa'), tall: true },
   { file: 'corp-motion.webp', cat: 'corporate', title: l('Motion Study', 'Mwendo'), place: l('Product launch', 'Uzinduzi wa bidhaa') },
   { file: 'night-taxi.webp', cat: 'events', title: l('Back Seats', 'Viti vya Nyuma'), place: l('Wedding after-party', 'Pati baada ya harusi'), tall: true },
-  { file: 'elephant-acacia.jpg', cat: 'safari', title: l('Under the Acacias', 'Chini ya Mikakaya'), place: l('Tarangire', 'Tarangire') },
 ];
 
 export const byCat = (c: Category) => photos.filter((p) => p.cat === c);
