@@ -15,14 +15,13 @@ export const site = {
   email: 'hello@vincypix.com',
   studioAddress: 'Studio address, Arusha, Tanzania',
   mapQuery: 'Arusha, Tanzania',
-  hours: { en: 'Mon – Sat · 9:00 – 18:00', sw: 'Jumatatu – Jumamosi · 3:00 asubuhi – 12:00 jioni' },
+  hours: { en: 'Mon to Sat, 9:00 to 18:00', sw: 'Jumatatu hadi Jumamosi, saa 3:00 asubuhi hadi 12:00 jioni' },
   socials: {
     instagram: 'https://instagram.com/',
     facebook: 'https://facebook.com/',
     tiktok: 'https://tiktok.com/',
     youtube: 'https://youtube.com/',
   },
-  stats: { weddings: 150, safaris: 60, clients: 400, years: 8 },
   // Cloudflare Turnstile site key. The default is Cloudflare's public TEST key (always passes).
   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
 } as const;

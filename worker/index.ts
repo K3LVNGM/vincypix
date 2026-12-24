@@ -6,14 +6,9 @@
  *   emails Vincy (and an auto-reply to the client) through Resend when configured.
  */
 
-export interface Env {
-  ASSETS: Fetcher;
-  DB: D1Database;
-  TURNSTILE_SECRET?: string;
-  RESEND_API_KEY?: string;
-  NOTIFY_EMAIL?: string;
-  FROM_EMAIL?: string;
-}
+import { handleAdmin, cleanup } from './admin';
+import { handleClient } from './client';
+import { HttpError, json, str, type Env } from './lib';
 
 const SERVICES = ['weddings', 'safari', 'corporate', 'events', 'studio', 'other'] as const;
 const MAX = { name: 120, email: 200, phone: 40, text: 200, message: 4000 };
@@ -30,15 +25,6 @@ type Enquiry = {
   group_size: string;
   message: string;
 };
-
-const json = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-  });
-
-const str = (v: unknown, max: number) =>
-  typeof v === 'string' ? v.trim().slice(0, max) : '';
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -166,18 +152,44 @@ async function handleEnquiry(request: Request, env: Env, ctx: ExecutionContext) 
   return json({ ok: true });
 }
 
+/** Private pages: never indexed, never framed, and only our own scripts may run. */
+async function appPage(request: Request, env: Env, path: string) {
+  const res = await env.ASSETS.fetch(new Request(new URL(path, request.url), { headers: request.headers }));
+  const out = new Response(res.body, res);
+  out.headers.set('x-robots-tag', 'noindex, nofollow');
+  out.headers.set('x-frame-options', 'DENY');
+  out.headers.set('x-content-type-options', 'nosniff');
+  out.headers.set('referrer-policy', 'no-referrer');
+  out.headers.set('cache-control', 'no-cache');
+  out.headers.set(
+    'content-security-policy',
+    "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  );
+  return out;
+}
+
+async function api(request: Request, env: Env, ctx: ExecutionContext, path: string[]) {
+  try {
+    if (path[0] === 'enquiry') return await handleEnquiry(request, env, ctx);
+    if (path[0] === 'admin') return await handleAdmin(request, env, path.slice(1));
+    if (path[0] === 'g') return await handleClient(request, env, ctx, path.slice(1));
+    throw new HttpError(404, 'not_found');
+  } catch (err) {
+    if (err instanceof HttpError) return json({ ok: false, error: err.code, ...err.extra }, err.status);
+    console.error('api failed', err);
+    return json({ ok: false, error: 'server' }, 500);
+  }
+}
+
 export default {
   async fetch(request, env, ctx): Promise<Response> {
-    const url = new URL(request.url);
-    if (url.pathname === '/api/enquiry') {
-      try {
-        return await handleEnquiry(request, env, ctx);
-      } catch (err) {
-        console.error('enquiry failed', err);
-        return json({ ok: false, error: 'server' }, 500);
-      }
-    }
-    if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not_found' }, 404);
+    const parts = new URL(request.url).pathname.split('/').filter(Boolean);
+    if (parts[0] === 'api') return api(request, env, ctx, parts.slice(1));
+    if (parts[0] === 'g' && parts.length === 2) return appPage(request, env, '/g/');
+    if (parts[0] === 'admin' && parts.length === 1) return appPage(request, env, '/admin/');
     return env.ASSETS.fetch(request);
+  },
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(cleanup(env));
   },
 } satisfies ExportedHandler<Env>;

@@ -35,7 +35,7 @@ const labels = {
   </div>
 
   <fieldset>
-    <legend class="label">{f.service}</legend>
+    <legend>{f.service}</legend>
     <div class="svc">
       {
         [...services, 'other' as const].map((s, i) => (
@@ -48,50 +48,50 @@ const labels = {
     </div>
   </fieldset>
 
-  <div class="grid gap-x-6 sm:grid-cols-2">
-    <label class="field sm:col-span-2" id="pkgField">
-      <span class="label">{f.package}</span>
+  <div class="fields">
+    <label class="field full" id="pkgField">
+      <span>{f.package}</span>
       <select name="package" id="pkgSelect">
         <option value="">{f.packageNone}</option>
       </select>
     </label>
     <label class="field">
-      <span class="label">{f.name} *</span>
+      <span>{f.name} *</span>
       <input name="name" required minlength="2" autocomplete="name" />
     </label>
     <label class="field">
-      <span class="label">{f.email} *</span>
+      <span>{f.email} *</span>
       <input name="email" type="email" required autocomplete="email" />
     </label>
     <label class="field">
-      <span class="label">{f.phone}</span>
+      <span>{f.phone}</span>
       <input name="phone" type="tel" autocomplete="tel" placeholder="+255" />
     </label>
     <label class="field">
-      <span class="label">{f.date}</span>
+      <span>{f.date}</span>
       <input name="event_date" type="date" />
     </label>
     <label class="field">
-      <span class="label" id="locLabel">{f.location}</span>
+      <span id="locLabel">{f.location}</span>
       <input name="location" />
     </label>
     <label class="field">
-      <span class="label" id="groupLabel">{f.group}</span>
+      <span id="groupLabel">{f.group}</span>
       <input name="group_size" />
     </label>
-    <label class="field sm:col-span-2">
-      <span class="label">{f.message}</span>
+    <label class="field full">
+      <span>{f.message}</span>
       <textarea name="message" rows="5" placeholder={f.messagePh}></textarea>
     </label>
   </div>
 
-  <div class="cf-turnstile mt-4" data-sitekey={site.turnstileSiteKey} data-theme="light" data-language={lang}></div>
+  <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light" data-language={lang}></div>
 
-  <div class="mt-8 flex flex-wrap items-center gap-6">
-    <button type="submit" class="btn btn-solid" data-magnetic><span id="submitTxt">{f.submit}</span><span class="arrow">→</span></button>
-    <p class="text-xs opacity-60">{f.privacy}</p>
+  <div class="send">
+    <button type="submit" class="btn" id="submitTxt">{f.submit}</button>
+    <p class="small mute">{f.privacy}</p>
   </div>
-  <p id="formStatus" class="status" role="status" aria-live="polite"></p>
+  <p id="formStatus" class="notice" hidden role="status" aria-live="polite"></p>
 </form>
 
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -128,7 +128,8 @@ const labels = {
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      status.className = 'status';
+      status.className = 'notice';
+      status.hidden = true;
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
@@ -143,10 +144,11 @@ const labels = {
         form.reset();
         sync();
         status.textContent = L.success;
-        status.classList.add('ok');
+        status.hidden = false;
       } catch {
         status.textContent = L.error;
-        status.classList.add('err');
+        status.classList.add('bad');
+        status.hidden = false;
       } finally {
         btn.disabled = false;
         submitTxt.textContent = L.submit;
@@ -157,104 +159,70 @@ const labels = {
 </script>
 
 <style>
+  .enq {
+    display: grid;
+    gap: 26px;
+  }
   .hp {
     position: absolute;
     left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
   }
   fieldset {
-    border: 0;
+    min-width: 0;
     padding: 0;
-    margin: 0 0 28px;
+    border: 0;
   }
   legend {
-    margin-bottom: 14px;
+    padding: 0;
+    margin-bottom: 10px;
+    font-size: var(--h3);
+    font-weight: 600;
   }
   .svc {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
+  .svc-opt {
+    position: relative;
+  }
   .svc-opt input {
     position: absolute;
     opacity: 0;
-    pointer-events: none;
   }
   .svc-opt span {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    min-height: 42px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(67, 40, 42, 0.25);
-    font-size: 14px;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 1.5px solid #8b859d;
+    border-radius: 3px;
     cursor: pointer;
-    transition:
-      background 0.3s,
-      color 0.3s,
-      border-color 0.3s;
   }
   .svc-opt input:checked + span {
-    background: var(--color-ink);
-    color: var(--color-ivory);
-    border-color: var(--color-ink);
+    border-color: var(--jacaranda);
+    background: var(--jacaranda);
+    color: var(--white);
   }
   .svc-opt input:focus-visible + span {
-    outline: 2px solid var(--color-rust);
-    outline-offset: 3px;
+    outline: 3px solid var(--blossom);
   }
-  .field {
+  .fields {
     display: grid;
-    gap: 6px;
-    margin-bottom: 22px;
+    gap: 20px;
   }
-  .field[hidden] {
-    display: none;
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
   }
-  .field input,
-  .field select,
-  .field textarea {
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 2px;
-    border: 0;
-    border-bottom: 1px solid rgba(67, 40, 42, 0.3);
-    background: transparent;
-    font: inherit;
-    font-size: 16px;
-    font-weight: 400;
-    color: var(--color-ink);
-    border-radius: 0;
-    transition: border-color 0.3s;
-  }
-  .field textarea {
-    resize: vertical;
-  }
-  .field input:focus,
-  .field select:focus,
-  .field textarea:focus {
-    outline: none;
-    border-color: var(--color-rust);
-  }
-  .field input:user-invalid {
-    border-color: #b3261e;
-  }
-  .status {
-    margin-top: 20px;
-    font-size: 15px;
-  }
-  .status:global(.ok) {
-    padding: 16px 18px;
-    border-radius: 6px;
-    background: #e3eddc;
-    color: #24452a;
-  }
-  .status:global(.err) {
-    padding: 16px 18px;
-    border-radius: 6px;
-    background: #f6dfdc;
-    color: #7a1f16;
+  @media (min-width: 620px) {
+    .fields {
+      grid-template-columns: 1fr 1fr;
+    }
+    .full {
+      grid-column: 1 / -1;
+    }
   }
 </style>

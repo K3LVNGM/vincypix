@@ -7,66 +7,79 @@ interface Props {
 }
 const { lang } = Astro.props;
 const d = t(lang);
-const year = new Date().getFullYear();
 const services = ['weddings', 'safari', 'corporate', 'events', 'studio'] as const;
 ---
 
-<footer class="theme-dark relative overflow-hidden pt-24 pb-10">
-  <div class="wrap">
-    <div class="grid gap-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-      <div>
-        <a href={href('/', lang)} class="serif text-4xl">Vincy<em>Pix</em></a>
-        <p class="mt-5 max-w-xs text-sm leading-relaxed text-ivory/65">{d.footer.tagline}</p>
-        <a href={href('/contact', lang)} class="btn btn-light mt-8" data-magnetic>
-          <span>{d.nav.book}</span><span class="arrow">→</span>
-        </a>
-      </div>
-      <div>
-        <p class="label text-gold">{d.footer.services}</p>
-        <ul class="mt-5 grid gap-2 text-sm text-ivory/75">
-          {services.map((s) => <li><a href={href(`/${s}`, lang)} class="link-underline">{d.services[s].title}</a></li>)}
-        </ul>
-      </div>
-      <div>
-        <p class="label text-gold">{d.footer.explore}</p>
-        <ul class="mt-5 grid gap-2 text-sm text-ivory/75">
-          <li><a href={href('/portfolio', lang)} class="link-underline">{d.nav.portfolio}</a></li>
-          <li><a href={href('/packages', lang)} class="link-underline">{d.nav.packages}</a></li>
-          <li><a href={href('/about', lang)} class="link-underline">{d.nav.about}</a></li>
-          <li><a href={href('/contact', lang)} class="link-underline">{d.nav.contact}</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="label text-gold">{d.footer.contact}</p>
-        <ul class="mt-5 grid gap-2 text-sm text-ivory/75">
-          <li><a href={`tel:${site.phone.replace(/\s/g, '')}`} class="link-underline">{site.phone}</a></li>
-          <li><a href={waLink()} target="_blank" rel="noopener" class="link-underline">WhatsApp</a></li>
-          <li><a href={`mailto:${site.email}`} class="link-underline">{site.email}</a></li>
-          <li>{site.city}, {site.country}</li>
-          <li class="text-ivory/50">{site.hours[lang]}</li>
-        </ul>
-      </div>
+<footer class="wrap">
+  <div class="cols">
+    <div>
+      <p class="mark">VincyPix</p>
+      <p>{d.footer.tagline}</p>
     </div>
-
-    <p class="footer-word display" aria-hidden="true">Vincy<span class="text-gold">Pix</span></p>
-
-    <div class="flex flex-col gap-4 border-t border-ivory/15 pt-6 text-xs text-ivory/50 md:flex-row md:items-center md:justify-between">
-      <p>© {year} VincyPix · {site.city}, {site.country}. {d.footer.rights}</p>
-      <p class="flex flex-wrap gap-5">
-        {Object.entries(site.socials).map(([k, v]) => <a href={v} target="_blank" rel="noopener" class="link-underline capitalize">{k}</a>)}
-      </p>
-      <p>{d.footer.credits}</p>
-    </div>
+    <ul>
+      {services.map((s) => <li><a href={href(`/${s}`, lang)}>{d.services[s].title}</a></li>)}
+    </ul>
+    <ul>
+      {(['portfolio', 'packages', 'about', 'contact'] as const).map((p) => <li><a href={href(`/${p}`, lang)}>{d.nav[p]}</a></li>)}
+    </ul>
+    <ul>
+      <li><a href={waLink()} target="_blank" rel="noopener">WhatsApp</a></li>
+      <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li>{site.hours[lang]}</li>
+    </ul>
   </div>
+  <p class="end">© {new Date().getFullYear()} VincyPix, {site.city}. {d.footer.credits}</p>
 </footer>
 
 <style>
-  .footer-word {
-    margin: clamp(60px, 10vw, 140px) 0 24px;
-    font-size: clamp(64px, 19vw, 300px);
-    line-height: 0.8;
-    text-align: center;
-    color: rgba(244, 239, 230, 0.92);
-    white-space: nowrap;
+  footer {
+    padding-block: clamp(48px, 6vw, 88px) 28px;
+    background: var(--ink);
+    color: var(--white);
+  }
+  footer :focus-visible {
+    outline-color: var(--blossom);
+  }
+  .cols {
+    display: grid;
+    gap: 36px 24px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cols > div {
+    grid-column: 1 / -1;
+    max-width: 26em;
+  }
+  .cols > ul:last-child {
+    grid-column: 1 / -1;
+  }
+  .mark {
+    margin-bottom: 10px;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  a {
+    display: inline-block;
+    padding-block: 4px;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .end {
+    margin-top: 56px;
+    font-size: 0.88rem;
+    color: var(--blossom);
+  }
+  @media (min-width: 900px) {
+    .cols {
+      grid-template-columns: 2fr 1fr 1fr 1.4fr;
+    }
+    .cols > div,
+    .cols > ul:last-child {
+      grid-column: auto;
+    }
   }
 </style>

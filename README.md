@@ -3,14 +3,20 @@
 Portfolio and booking site for **Vincy**, photographer in Arusha, Tanzania.
 English + Kiswahili, exact prices in TZS and USD, enquiry form saved to Cloudflare D1.
 
-Built with Astro (static pages) + one Cloudflare Worker (`/api/enquiry`). Motion uses GSAP + Lenis,
-with ideas and placeholder media remixed from free MotionSites designs (Tana Camps, Nature Portfolio, Orvante).
+Built with Astro (static pages) and one Cloudflare Worker:
+
+- `/api/enquiry`: enquiry form, saved to D1
+- `/admin`: staff dashboard for client galleries
+- `/g/<name>`: private client galleries (PIN, ZIP download, closing date)
+
+Gallery photos live in the private R2 bucket `vincypix-galleries`. Uploads stop at 9.5 GB
+(`STORAGE_LIMIT_BYTES` in `wrangler.jsonc`) to stay inside R2's free 10 GB.
 
 ## Edit the content
 
 | What | File |
 |---|---|
-| Phone, WhatsApp, email, address, socials, stats | `src/data/site.ts` |
+| Phone, WhatsApp, email, address, socials | `src/data/site.ts` |
 | **Packages & prices** | `src/data/packages.ts` |
 | Portfolio photos (title, place, category) | `src/data/photos.ts` + files in `src/assets/photos/` |
 | All English text | `src/i18n/en.ts` |
@@ -57,6 +63,12 @@ npx wrangler secret put RESEND_API_KEY     # optional: emails Vincy + auto-reply
 
 Also set `PUBLIC_TURNSTILE_SITE_KEY` as a build variable (the code falls back to Cloudflare's test key),
 and change `NOTIFY_EMAIL` in `wrangler.jsonc` to Vincy's inbox.
+
+## Staff accounts
+
+There is no public sign-up. The owner opens **Team > Invite someone** in `/admin` and sends the link (works once, 7 days).
+If the owner forgets their password, add a reset invite by hand: put the base64url SHA-256 of a random token in the
+`invites` table with the owner's `user_id`, then open `/admin#invite=<token>`.
 
 Read enquiries:
 

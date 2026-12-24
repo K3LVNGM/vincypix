@@ -1,40 +1,293 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Intro from '../components/Intro.astro';
-import HeroReel from '../components/HeroReel.astro';
-import Statement from '../components/Statement.astro';
-import ServiceCards from '../components/ServiceCards.astro';
-import CurvedCarousel from '../components/CurvedCarousel.astro';
-import HorizontalGallery from '../components/HorizontalGallery.astro';
-import HomeBlocks from '../components/HomeBlocks.astro';
 import CTA from '../components/CTA.astro';
-import { t, type Lang } from '../i18n';
+import { img } from '../data/photos';
+import { packages, fmtTZS } from '../data/packages';
+import { t, href, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const d = t(lang);
+const h = d.home;
+const r = (f: string) => (img(f).width / img(f).height).toFixed(4);
+const rows = [
+  [['lion-gaze.webp', 'safari'], ['gown-ivory.webp', 'weddings']],
+  [['night-shared.webp', 'events'], ['herd.webp', 'safari'], ['corp-back.webp', 'corporate'], ['elephant-portrait.jpg', 'safari']],
+] as const;
+const services = [
+  ['weddings', 'gown-sage.webp'],
+  ['safari', 'dust.webp'],
+  ['corporate', 'corp-profile.webp'],
+  ['events', 'night-umbrella.webp'],
+  ['studio', 'night-lamp.webp'],
+] as const;
+const from = (k: (typeof services)[number][0]) => fmtTZS(Math.min(...packages[k].map((p) => p.tzs)));
+const demo = ['gown-champagne.webp', 'night-river.webp', 'gown-sage.webp', 'night-cafe.webp', 'gown-ivory.webp', 'night-lamp.webp', 'night-plum.webp'];
 ---
 
 <BaseLayout lang={lang}>
-  <Intro lang={lang} />
-  <HeroReel lang={lang} />
-  <Statement
-    label={d.home.statementLabel}
-    lines={d.home.statement}
-    pills={['elephant-acacia.jpg', 'gown-ivory.webp']}
-    text={d.home.intro}
-  />
-  <CurvedCarousel
-    lang={lang}
-    files={['night-cafe.webp', 'gown-ivory.webp', 'lion-gaze.webp', 'night-umbrella.webp', 'corp-profile.webp', 'night-river.webp', 'elephant-portrait.jpg', 'night-scarf.webp', 'gown-champagne.webp', 'corp-back.webp', 'night-lamp.webp', 'herd.webp']}
-  />
-  <ServiceCards lang={lang} />
-  <HorizontalGallery
-    lang={lang}
-    files={['dust.webp', 'gown-sage.webp', 'lion-gaze.webp', 'night-shared.webp', 'census.webp', 'corp-profile.webp', 'elephant-portrait.jpg', 'night-umbrella.webp', 'listening.webp']}
-  />
-  <HomeBlocks lang={lang} />
+  <section class="opening">
+    {
+      rows.map((row, i) => (
+        <div class="row">
+          {i === 0 && (
+            <div class="tile" style="--r:1.32">
+              <h1>{h.intro}</h1>
+              <a href={href('/contact', lang)} class="btn">
+                {d.nav.book}
+              </a>
+            </div>
+          )}
+          {row.map(([f, s]) => (
+            <a href={href(`/${s}`, lang)} class="shot" style={`--r:${r(f)}`}>
+              <Image src={img(f)} alt={d.services[s].title} widths={[400, 800, 1200]} sizes={Number(r(f)) > 1 ? '(min-width: 760px) 45vw, 100vw' : '(min-width: 760px) 22vw, 50vw'} loading="eager" fetchpriority={i === 0 ? 'high' : 'auto'} />
+            </a>
+          ))}
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="wrap section">
+    <h2>{h.servicesTitle}</h2>
+    <ul class="services">
+      {
+        services.map(([k, f]) => (
+          <li>
+            <a href={href(`/${k}`, lang)}>
+              <Image src={img(f)} alt="" width={240} />
+              <h3>{d.services[k].title}</h3>
+              <p>{d.services[k].text}</p>
+              <p class="from">
+                {d.common.from} {from(k)}
+              </p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="btns">
+      <a href={href('/portfolio', lang)} class="btn">{d.common.viewPortfolio}</a>
+      <a href={href('/packages', lang)} class="btn quiet">{d.common.seePackages}</a>
+    </div>
+  </section>
+
+  <section>
+    <Image src={img('census.webp')} alt={h.safariTitle} widths={[800, 1600, 2400]} sizes="100vw" class="full" />
+    <div class="wrap split under">
+      <h2>{h.safariTitle}</h2>
+      <div>
+        <p class="lead">{h.safariText}</p>
+        <a href={href('/safari', lang)} class="btn">{d.common.seePackages}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery">
+    <div class="demo" aria-hidden="true">
+      <div class="phone">
+        <p>Amina &amp; Joel</p>
+        <div class="wall">
+          {demo.map((f) => <span style={`--r:${r(f)}`}><Image src={img(f)} alt="" width={200} /></span>)}
+        </div>
+      </div>
+    </div>
+    <div class="say">
+      <h2>{h.galleryTitle}</h2>
+      <p class="lead">{h.galleryText}</p>
+      <ul class="rows">
+        {h.galleryPoints.map((x) => <li><h3>{x.t}</h3><p>{x.d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section split">
+    <h2>{d.about.title}</h2>
+    <div class="me">
+      <p class="lead">{h.introMore}</p>
+      <a href={href('/about', lang)}>{d.nav.about}</a>
+    </div>
+  </section>
+
   <CTA lang={lang} />
 </BaseLayout>
+
+<style>
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap);
+  }
+  .row > * {
+    flex: var(--r) 1 0;
+    min-width: 0;
+    aspect-ratio: var(--r);
+  }
+  .shot {
+    background: var(--grey);
+  }
+  .shot :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  .shot:focus-visible {
+    outline-offset: -6px;
+    outline-color: var(--blossom);
+  }
+  .row > .tile {
+    align-self: stretch;
+    aspect-ratio: auto;
+  }
+  .tile {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 22px var(--pad) 26px;
+    background: var(--blossom);
+  }
+  .tile h1 {
+    font-size: 8.1cqw;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: pretty;
+  }
+  @media (max-width: 759px) {
+    .opening {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .row {
+      display: contents;
+    }
+    .row > .tile {
+      flex: 1 0 100%;
+      aspect-ratio: auto;
+    }
+    .tile h1 {
+      font-size: 2.15rem;
+    }
+    .row > .shot {
+      flex: var(--r) 1 calc(var(--r) * 130px);
+    }
+  }
+
+  .services {
+    margin-block: clamp(24px, 3vw, 44px) 32px;
+  }
+  .services a {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 4px 18px;
+    align-items: start;
+    padding-block: 14px;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .services a :global(img) {
+    grid-row: span 3;
+    width: 84px;
+    height: 104px;
+    object-fit: contain;
+    object-position: 0 0;
+  }
+  .services a:hover h3 {
+    text-decoration: underline;
+    text-decoration-color: var(--jacaranda);
+  }
+  .services h3 {
+    font-size: clamp(1.4rem, 2.6vw, 2.3rem);
+    letter-spacing: -0.03em;
+  }
+  .from {
+    font-weight: 600;
+  }
+  @media (min-width: 900px) {
+    .from {
+      text-align: right;
+    }
+  }
+  @media (min-width: 900px) {
+    .services a {
+      grid-template-columns: 110px 4fr 5fr 190px;
+      align-items: center;
+      gap: 28px;
+    }
+    .services a :global(img) {
+      grid-row: auto;
+      width: 110px;
+      height: 96px;
+    }
+  }
+
+  .full {
+    width: 100%;
+  }
+  .under {
+    padding-block: clamp(32px, 4vw, 56px) clamp(64px, 9vw, 136px);
+  }
+  .under > div,
+  .me {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+
+  .gallery {
+    display: grid;
+    background: var(--grey);
+  }
+  .demo {
+    display: grid;
+    place-items: end center;
+    padding: clamp(40px, 6vw, 88px) var(--pad) 0;
+    overflow: hidden;
+  }
+  .phone {
+    width: min(330px, 86%);
+    max-height: 560px;
+    padding: 12px 12px 0;
+    border-radius: 34px 34px 0 0;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .phone p {
+    padding: 44px 18px 20px;
+    border-radius: 24px 24px 0 0;
+    background: var(--blossom);
+    font-size: 1.9rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .phone .wall {
+    --row: 160px;
+    gap: 3px;
+    padding-top: 3px;
+    background: var(--white);
+  }
+  .say {
+    display: grid;
+    align-content: center;
+    gap: 24px;
+    padding: clamp(48px, 7vw, 112px) var(--pad);
+  }
+  .say li {
+    border-color: #b9b6c6;
+  }
+  @media (min-width: 900px) {
+    .gallery {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+</style>
