@@ -23,9 +23,10 @@ const services = ['weddings', 'safari', 'corporate', 'events', 'studio'] as cons
       {(['portfolio', 'packages', 'about', 'contact'] as const).map((p) => <li><a href={href(`/${p}`, lang)}>{d.nav[p]}</a></li>)}
     </ul>
     <ul>
-      <li><a href={waLink()} target="_blank" rel="noopener">WhatsApp</a></li>
-      <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>
-      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      {site.whatsapp && <li><a href={waLink()} target="_blank" rel="noopener">WhatsApp</a></li>}
+      {site.phone && <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>}
+      {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+      <li>{site.studioAddress}</li>
       <li>{site.hours[lang]}</li>
     </ul>
   </div>

@@ -18,7 +18,8 @@ const items = await Promise.all(
       const src = img(p.file);
       const w = Math.min(2000, src.width);
       const full = await getImage({ src, width: w, format: 'webp', quality: 82 });
-      return { ...p, src, w, h: Math.round((src.height / src.width) * w), full: full.src };
+      const caption = p.place ? `${p.title[lang]}, ${p.place[lang]}` : `${p.title[lang]} (${d.common.sample})`;
+      return { ...p, caption, src, w, h: Math.round((src.height / src.width) * w), full: full.src };
     }),
 );
 // A handful of photos cannot fill a row, so they stand together in the middle instead.
@@ -46,16 +47,16 @@ const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as c
           data-cat={p.cat}
           data-pswp-width={p.w}
           data-pswp-height={p.h}
-          data-caption={`${p.title[lang]}, ${p.place[lang]}`}
+          data-caption={p.caption}
           target="_blank"
           style={`--r:${(p.src.width / p.src.height).toFixed(4)};view-transition-name:${filters ? `p${i}` : 'none'}`}
         >
-          <Image src={p.src} alt={`${p.title[lang]}, ${p.place[lang]}`} widths={[360, 640, 1000]} sizes={p.src.width > p.src.height ? '(min-width: 700px) 45vw, 100vw' : '(min-width: 700px) 20vw, 50vw'} />
+          <Image src={p.src} alt={p.caption} loading={filters && i < 3 ? 'eager' : 'lazy'} fetchpriority={filters && i === 0 ? 'high' : 'auto'} widths={[360, 640, 1000]} sizes={p.src.width > p.src.height ? '(min-width: 700px) 45vw, 100vw' : '(min-width: 700px) 20vw, 50vw'} />
         </a>
       ))
     }
   </div>
-  <p class="wrap small mute note">{d.common.placeholderNote}</p>
+  {items.some((p) => !p.place) && <p class="wrap small mute note">{d.common.placeholderNote}</p>}
 </div>
 
 <script>

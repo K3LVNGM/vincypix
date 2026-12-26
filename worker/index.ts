@@ -127,11 +127,11 @@ async function handleEnquiry(request: Request, env: Env, ctx: ExecutionContext) 
     e.lang === 'sw'
       ? {
           subject: 'Tumepokea ombi lako — VincyPix',
-          body: `<p>Habari ${esc(e.name)},</p><p>Asante kwa kuwasiliana na VincyPix. Nimepokea ombi lako la <b>${esc(e.service)}</b> na nitakujibu ndani ya saa 24.</p><p>Karibu sana,<br>Vincy</p>`,
+          body: `<p>Habari ${esc(e.name)},</p><p>Asante kwa kuwasiliana na VincyPix. Nimepokea ombi lako la <b>${esc(e.service)}</b> na nitakujibu mwenyewe.</p><p>Karibu sana,<br>Vincy</p>`,
         }
       : {
           subject: 'We received your enquiry — VincyPix',
-          body: `<p>Hi ${esc(e.name)},</p><p>Thank you for reaching out to VincyPix. I've received your <b>${esc(e.service)}</b> enquiry and will reply within 24 hours.</p><p>Warmly,<br>Vincy</p>`,
+          body: `<p>Hi ${esc(e.name)},</p><p>Thank you for reaching out to VincyPix. I've received your <b>${esc(e.service)}</b> enquiry and will reply personally.</p><p>Warmly,<br>Vincy</p>`,
         };
 
   if (env.NOTIFY_EMAIL) {

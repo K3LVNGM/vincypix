@@ -21,9 +21,16 @@ Gallery photos live in the private R2 bucket `vincypix-galleries`. Uploads stop 
 | Portfolio photos (title, place, category) | `src/data/photos.ts` + files in `src/assets/photos/` |
 | All English text | `src/i18n/en.ts` |
 | All Kiswahili text | `src/i18n/sw.ts` |
+| Client reviews | `src/data/reviews.ts` (the section stays hidden while the list is empty) |
+| Photos of Vincy (portrait, at work) | `vincy` at the end of `src/data/photos.ts` |
 
-Placeholder photos are sample images from MotionSites. Replace them with Vincy's own work:
-drop the files in `src/assets/photos/` and update `src/data/photos.ts` (and the file names used in `src/views/*`).
+The table above is the whole content of the site. What is still missing stays hidden instead of showing a made-up value:
+
+- **Contacts:** an empty phone, WhatsApp, email or social link in `site.ts` is not shown anywhere.
+- **Photos:** the current ones are sample images from MotionSites and are labelled as samples. To add a real photo, drop the
+  file in `src/assets/photos/`, list it in `photos.ts` and give it a `place`; its "sample" label then disappears.
+  File names are also used in `src/views/*` and in `src/components/SafariDay.astro` (five landscape photos, one per hour).
+- **Page colours:** the colour beside the opening photo of a page is read from the photo itself (`src/data/tone.ts`).
 
 ## Run locally
 
@@ -61,7 +68,7 @@ npx wrangler secret put TURNSTILE_SECRET   # from Cloudflare dashboard → Turns
 npx wrangler secret put RESEND_API_KEY     # optional: emails Vincy + auto-reply to client
 ```
 
-Also set `PUBLIC_TURNSTILE_SITE_KEY` as a build variable (the code falls back to Cloudflare's test key),
+Also set `PUBLIC_TURNSTILE_SITE_KEY` as a build variable (without it the spam check is not shown),
 and change `NOTIFY_EMAIL` in `wrangler.jsonc` to Vincy's inbox.
 
 ## Staff accounts

@@ -30,24 +30,33 @@ const sw: Dict = {
     seePackages: 'Tazama vifurushi na bei',
     learnMore: 'Soma zaidi',
     from: 'Kuanzia',
-    mostBooked: 'Kinachopendwa zaidi',
+    recommended: 'Kinachopendekezwa',
     whatsapp: 'Ongea nasi WhatsApp',
     allWork: 'Kazi zote',
-    placeholderNote: 'Picha za mfano, kazi halisi za Vincy zinakuja hivi karibuni.',
+    sample: 'picha ya mfano',
+    placeholderNote: 'Hizi ni picha za mfano. Kazi za Vincy mwenyewe zinakuja.',
     pricesNote: 'Bei ziko kwa Shilingi za Kitanzania na Dola za Kimarekani. Ada za hifadhi, ndege na malazi hazijajumuishwa isipokuwa imeelezwa.',
     faq: 'Maswali',
     process: 'Jinsi inavyofanya kazi',
     selectThis: 'Chagua kifurushi hiki',
   },
   home: {
-    intro:
-      'Mimi ni Vincy, mpiga picha wa Arusha. Napiga picha za harusi, safari, makampuni, sherehe na picha binafsi kote kaskazini mwa Tanzania.',
+    introTitle: 'Mimi ni Vincy, mpiga picha wa Arusha',
+    intro: 'Napiga picha za harusi, safari, makampuni, sherehe na picha binafsi kote kaskazini mwa Tanzania.',
     introMore:
       'Picha nzuri husubiriwa: mwanga sahihi, kicheko cha kweli, simba anayegeuza kichwa hatimaye. Ninaleta subira, ili wewe ufurahie siku yako na bado uitunze.',
     servicesTitle: 'Ninachopiga picha',
     safariTitle: 'Nenda safari na mpiga picha',
     safariText:
       'Fanya safari au panda mlima ukiwa na mpiga picha wako. Kutoka Uhamaji Mkuu hadi mawio juu ya Kilele cha Uhuru, wewe furahia safari na mimi nitahakikisha imenaswa.',
+    day: [
+      { t: 'Alfajiri', d: 'Tunaondoka kukiwa bado na ubaridi. Jua liko chini, vivuli ni virefu na wanyama wanatembea.' },
+      { t: 'Asubuhi', d: 'Sasa wanyama wakubwa ni rahisi kuwapata. Tunasimama, tunazima injini na kusubiri mnyama ageuze kichwa.' },
+      { t: 'Mchana', d: 'Mwanga unakuwa mkali, kwa hiyo tunatafuta kivuli na vitu vidogo: sikio, pembe, familia yako ikicheka kwenye gari.' },
+      { t: 'Saa ya dhahabu', d: 'Saa ambayo kila kitu kimekuwa kikiisubiri. Hapa ndipo ninapokupiga picha wewe, nyanda zikiwa nyuma yako.' },
+      { t: 'Machweo', d: 'Tunatazama mara ya mwisho kabla ya kurudi. Wewe unaenda kula chakula cha jioni. Mimi napitia picha za siku na kuanza kuchagua.' },
+    ],
+    reviewsTitle: 'Wateja wanasema',
     galleryTitle: 'Picha zako zinafika kwenye albamu yako binafsi',
     galleryText: 'Hakuna flash wala picha zilizopunguzwa ubora za WhatsApp. Unapata kiungo chako cha kufungua kwenye simu au kompyuta yoyote na kushiriki na familia.',
     galleryPoints: [
@@ -56,7 +65,7 @@ const sw: Dict = {
       { t: 'Tarehe ya mwisho iko wazi', d: 'Albamu inaonyesha itakuwa wazi hadi lini, ili mtu asichelewe.' },
     ],
     ctaTitle: 'Niambie unapanga nini',
-    ctaText: 'Siku yako, safari yako au chapa yako. Ninajibu ndani ya saa 24.',
+    ctaText: 'Siku yako, safari yako au chapa yako. Kila ombi linanifikia mimi mwenyewe.',
   },
   services: {
     weddings: { title: 'Harusi', text: 'Ndoa, sherehe, send-off na kitchen party, zikisimuliwa kama hadithi moja.' },
@@ -166,7 +175,8 @@ const sw: Dict = {
   },
   contact: {
     title: 'Tufanikishe pamoja',
-    lead: 'Niambie unachopanga. Ninajibu kila ombi ndani ya saa 24, au niandikie moja kwa moja WhatsApp.',
+    lead: 'Niambie unachopanga nami nitakujibu mwenyewe.',
+    leadDirect: 'Niambie unachopanga nami nitakujibu mwenyewe, au niandikie moja kwa moja WhatsApp.',
     detailsTitle: 'Studio na mawasiliano',
     form: {
       service: 'Unapanga nini?',
@@ -185,8 +195,8 @@ const sw: Dict = {
       messagePh: 'Mipango yako, mawazo, maswali…',
       submit: 'Tuma ombi',
       sending: 'Inatuma…',
-      success: 'Asante! Ombi lako limetumwa. Nitakujibu ndani ya saa 24.',
-      error: 'Kuna tatizo limetokea. Tafadhali jaribu tena, au niandikie WhatsApp.',
+      success: 'Asante! Nimepokea ombi lako na nitakujibu mwenyewe.',
+      error: 'Kuna tatizo limetokea na ombi lako halijatumwa. Tafadhali jaribu tena.',
       required: 'Inahitajika',
       privacy: 'Taarifa zako zinatumika tu kujibu ombi lako.',
       other: 'Kitu kingine',

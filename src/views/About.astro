@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import CTA from '../components/CTA.astro';
+import { vincy } from '../data/photos';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -13,8 +14,7 @@ const a = d.about;
 ---
 
 <BaseLayout lang={lang} title={d.nav.about} description={a.lead}>
-  {/* TODO(Vincy): replace with your own portrait */}
-  <PageHero title={a.title} lead={a.lead} photo="corp-profile.webp" />
+  <PageHero title={a.title} lead={a.lead} photo={vincy.portrait || 'census.webp'} />
   <section class="wrap section story">{a.story.map((p) => <p class="lead">{p}</p>)}</section>
   <section class="wrap split vals">
     <h2>{a.valuesTitle}</h2>

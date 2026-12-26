@@ -17,7 +17,7 @@ const d = t(lang);
     packages[service].map((p) => (
       <article class:list={{ top: p.featured }}>
         <h3>{p.name[lang]}</h3>
-        {p.featured && <p class="tag">{d.common.mostBooked}</p>}
+        {p.featured && <p class="tag">{d.common.recommended}</p>}
         <p class="sum">{p.summary[lang]}</p>
         <p class="price">
           <b>{fmtTZS(p.tzs)}</b>
@@ -59,7 +59,6 @@ const d = t(lang);
   .tag {
     margin-top: -12px;
     font-weight: 600;
-    color: var(--jacaranda);
   }
   .price {
     display: grid;

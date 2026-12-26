@@ -1,0 +1,53 @@
+---
+/* Client reviews. Shows nothing until src/data/reviews.ts has real ones. */
+import { reviews } from '../data/reviews';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+{
+  reviews.length > 0 && (
+    <section class="wrap section">
+      <h2>{d.home.reviewsTitle}</h2>
+      <ul>
+        {reviews.map((r) => (
+          <li>
+            <blockquote>{r.quote[lang]}</blockquote>
+            <p>
+              <b>{r.name}</b>, {r.about[lang]}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  ul {
+    display: grid;
+    gap: 40px clamp(28px, 4vw, 64px);
+    margin-top: clamp(24px, 3vw, 44px);
+  }
+  li {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  blockquote {
+    font-size: var(--h3);
+    line-height: 1.4;
+  }
+  @media (min-width: 860px) {
+    ul {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+  }
+</style>

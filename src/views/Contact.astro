@@ -16,11 +16,11 @@ const c = d.contact;
   <div class="page">
     <div class="info">
       <h1>{c.title}</h1>
-      <p class="lead">{c.lead}</p>
-      <p><a href={waLink()} target="_blank" rel="noopener" class="btn">{d.common.whatsapp}</a></p>
+      <p class="lead">{site.whatsapp ? c.leadDirect : c.lead}</p>
+      {site.whatsapp && <p><a href={waLink()} target="_blank" rel="noopener" class="btn">{d.common.whatsapp}</a></p>}
       <ul>
-        <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>
-        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        {site.phone && <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>}
+        {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
         <li>{site.studioAddress}</li>
         <li>{site.hours[lang]}</li>
       </ul>

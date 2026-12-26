@@ -28,24 +28,33 @@ const en = {
     seePackages: 'See packages & prices',
     learnMore: 'Learn more',
     from: 'From',
-    mostBooked: 'Most booked',
+    recommended: 'Recommended',
     whatsapp: 'Chat on WhatsApp',
     allWork: 'All work',
-    placeholderNote: 'Sample images, Vincy’s own portfolio coming soon.',
+    sample: 'sample photo',
+    placeholderNote: 'These are sample photos. Vincy’s own work is on its way.',
     pricesNote: 'Prices in Tanzanian Shillings and US Dollars. Park fees, flights and accommodation are not included unless stated.',
     faq: 'Questions',
     process: 'How it works',
     selectThis: 'Choose this package',
   },
   home: {
-    intro:
-      'I’m Vincy, a photographer in Arusha. I shoot weddings, safaris, companies, celebrations and portraits across northern Tanzania.',
+    introTitle: 'I’m Vincy, a photographer in Arusha',
+    intro: 'I shoot weddings, safaris, companies, celebrations and portraits across northern Tanzania.',
     introMore:
       'Great photographs are waited for: the right light, the honest laugh, the lion that finally turns its head. I bring patience, so you can live the day and still keep it.',
     servicesTitle: 'What I photograph',
     safariTitle: 'Bring a photographer on safari',
     safariText:
       'Join a safari or climb with your own photographer. From the Great Migration to sunrise on Uhuru Peak, you enjoy the journey and I make sure it is captured.',
+    day: [
+      { t: 'First light', d: 'We leave while it is still cool. The sun is low, the shadows are long and the animals are on the move.' },
+      { t: 'Morning', d: 'Now the big game is easiest to find. We stop, switch the engine off and wait for the head to turn.' },
+      { t: 'Midday', d: 'The light turns hard, so we look for shade and small things: an ear, a horn, your family laughing in the back seat.' },
+      { t: 'Golden hour', d: 'The hour everything has been waiting for. This is when I photograph you, with the plains behind you.' },
+      { t: 'Dusk', d: 'One last look before we turn for home. You go to dinner. I go through the day’s frames and start choosing.' },
+    ],
+    reviewsTitle: 'What clients say',
     galleryTitle: 'Your photos arrive in a private gallery',
     galleryText: 'No USB sticks and no compressed WhatsApp copies. You get your own link to open on any phone or computer and share with family.',
     galleryPoints: [
@@ -54,7 +63,7 @@ const en = {
       { t: 'A clear closing date', d: 'The gallery shows how long it stays open, so nobody misses it.' },
     ],
     ctaTitle: 'Tell me what you’re planning',
-    ctaText: 'Your day, your trip or your brand. I reply within 24 hours.',
+    ctaText: 'Your day, your trip or your brand. Every enquiry comes to me, not to a call centre.',
   },
   services: {
     weddings: { title: 'Weddings', text: 'Ceremonies, receptions, send-offs and kitchen parties, told as one story.' },
@@ -164,7 +173,8 @@ const en = {
   },
   contact: {
     title: 'Let’s make it happen',
-    lead: 'Tell me what you’re planning. I reply to every enquiry within 24 hours, or message me directly on WhatsApp.',
+    lead: 'Tell me what you’re planning and I’ll reply personally.',
+    leadDirect: 'Tell me what you’re planning and I’ll reply personally, or message me directly on WhatsApp.',
     detailsTitle: 'Studio & contacts',
     form: {
       service: 'What are you planning?',
@@ -183,8 +193,8 @@ const en = {
       messagePh: 'Your plans, ideas, questions…',
       submit: 'Send enquiry',
       sending: 'Sending…',
-      success: 'Thank you! Your enquiry is on its way. I’ll reply within 24 hours.',
-      error: 'Something went wrong. Please try again, or message me on WhatsApp.',
+      success: 'Thank you! I have your enquiry and will reply personally.',
+      error: 'Something went wrong and your enquiry was not sent. Please try again.',
       required: 'Required',
       privacy: 'Your details are only used to reply to your enquiry.',
       other: 'Something else',

@@ -30,13 +30,13 @@ const business = {
   description: d.meta.siteDescription,
   url: Astro.site?.href,
   image: ogImage,
-  telephone: site.phone,
-  email: site.email,
+  ...(site.phone && { telephone: site.phone }),
+  ...(site.email && { email: site.email }),
   priceRange: 'TZS 60,000 – TZS 6,000,000',
   address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'TZ' },
   areaServed: ['Arusha', 'Serengeti', 'Kilimanjaro', 'Tanzania'],
   founder: { '@type': 'Person', name: site.photographer, jobTitle: 'Photographer' },
-  sameAs: Object.values(site.socials),
+  ...(site.socials.length && { sameAs: site.socials }),
 };
 ---
 
@@ -67,7 +67,7 @@ const business = {
     <script type="application/ld+json" set:html={JSON.stringify(business)} />
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
-  <body>
+  <body class="site">
     <a href="#main" class="skip btn">{d.nav.skip}</a>
     <Header lang={lang} path={path} />
     <main id="main">

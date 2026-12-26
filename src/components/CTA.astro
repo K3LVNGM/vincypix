@@ -1,6 +1,6 @@
 ---
 import { t, href, type Lang } from '../i18n';
-import { waLink } from '../data/site';
+import { site, waLink } from '../data/site';
 
 interface Props {
   lang: Lang;
@@ -15,7 +15,7 @@ const d = t(lang);
     <p class="lead">{d.home.ctaText}</p>
     <div class="btns">
       <a href={href('/contact', lang)} class="btn">{d.nav.book}</a>
-      <a href={waLink()} target="_blank" rel="noopener" class="btn quiet">{d.common.whatsapp}</a>
+      {site.whatsapp && <a href={waLink()} target="_blank" rel="noopener" class="btn quiet">{d.common.whatsapp}</a>}
     </div>
   </div>
 </section>
@@ -34,7 +34,7 @@ const d = t(lang);
   h2 {
     font-size: var(--h1);
     line-height: 1;
-    letter-spacing: -0.045em;
+    
   }
   @media (min-width: 860px) {
     .cta {

@@ -1,11 +1,9 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import PackageCards from '../components/PackageCards.astro';
 import Wall from '../components/Wall.astro';
 import CTA from '../components/CTA.astro';
-import { img } from '../data/photos';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -24,12 +22,10 @@ const legend = [s.seasonLegend.wet, s.seasonLegend.good, s.seasonLegend.best];
 
   <section class="wrap section places">
     <div>
-      <Image src={img('lion-gaze.webp')} alt={s.serengetiTitle} widths={[600, 1100]} sizes="(min-width: 860px) 50vw, 100vw" />
       <h2>{s.serengetiTitle}</h2>
       <p>{s.serengetiText}</p>
     </div>
     <div>
-      <Image src={img('elephant-hero.jpg')} alt={s.kiliTitle} widths={[600, 1100]} sizes="(min-width: 860px) 50vw, 100vw" />
       <h2>{s.kiliTitle}</h2>
       <p>{s.kiliText}</p>
     </div>

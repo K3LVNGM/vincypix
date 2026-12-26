@@ -1,7 +1,8 @@
 ---
-/* Page opening: words on one side, the whole photograph on the other. */
+/* Page opening: the whole photograph, with the words on the photo's own backdrop colour. */
 import { Image } from 'astro:assets';
 import { img } from '../data/photos';
+import { tone } from '../data/tone';
 
 interface Props {
   title: string;
@@ -11,34 +12,38 @@ interface Props {
 const { title, lead, photo } = Astro.props;
 const src = img(photo);
 const tall = src.height > src.width;
+const { bg, dark } = await tone(photo);
 ---
 
-<section class:list={['hero', { tall }]}>
+<section class:list={['hero', { tall, dark }]} style={`--bg:${bg}`}>
   <div class="words">
     <h1>{title}</h1>
     <p class="lead">{lead}</p>
     <slot />
   </div>
-  <Image src={src} alt="" widths={[600, 1000, 1600]} sizes={tall ? '(min-width: 860px) 45vw, 100vw' : '(min-width: 860px) 60vw, 100vw'} loading="eager" fetchpriority="high" />
+  <Image src={src} alt="" widths={[600, 1000, 1600]} sizes={tall ? '(min-width: 860px) 45vw, 100vw' : '(min-width: 860px) 68vw, 100vw'} loading="eager" fetchpriority="high" />
 </section>
 
 <style>
   .hero {
     display: grid;
+    background: var(--bg);
+  }
+  .dark {
+    color: var(--white);
   }
   .words {
     display: grid;
     align-content: end;
     gap: 22px;
     padding: clamp(28px, 5vw, 64px) var(--pad);
-    background: var(--blossom);
   }
   .hero > :global(img) {
     width: 100%;
   }
   @media (min-width: 860px) {
     .hero {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
     }
     .hero.tall {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -50,7 +55,7 @@ const tall = src.height > src.width;
       max-height: 960px;
     }
     .hero:not(.tall) h1 {
-      font-size: clamp(2.6rem, 4.6vw, 5rem);
+      font-size: clamp(2.3rem, 3.7vw, 4.2rem);
     }
   }
 </style>

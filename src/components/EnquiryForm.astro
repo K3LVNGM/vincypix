@@ -85,7 +85,7 @@ const labels = {
     </label>
   </div>
 
-  <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light" data-language={lang}></div>
+  {site.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light" data-language={lang}></div>}
 
   <div class="send">
     <button type="submit" class="btn" id="submitTxt">{f.submit}</button>
@@ -94,7 +94,7 @@ const labels = {
   <p id="formStatus" class="notice" hidden role="status" aria-live="polite"></p>
 </form>
 
-<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{site.turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 <script>
   const form = document.getElementById('enquiry') as HTMLFormElement | null;
   if (form) {

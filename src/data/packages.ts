@@ -41,7 +41,7 @@ export const packages: Record<ServiceKey, Pkg[]> = {
       tzs: 3_500_000,
       usd: 1_350,
       featured: true,
-      summary: l('Our most-booked package: the full story of your day.', 'Kifurushi kinachopendwa zaidi: simulizi kamili ya siku yako.'),
+      summary: l('The full story of your day, from preparations to the last dance.', 'Simulizi kamili ya siku yako, kutoka maandalizi hadi ngoma ya mwisho.'),
       features: [
         l('10 hours of coverage', 'Saa 10 za upigaji picha'),
         l('2 photographers', 'Wapiga picha 2'),
