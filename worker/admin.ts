@@ -314,7 +314,7 @@ async function team(request: Request, env: Env, me: User, id?: string) {
   throw new HttpError(405, 'method');
 }
 
-export async function handleAdmin(request: Request, env: Env, path: string[]) {
+export async function handleAdmin(request: Request, env: Env, ctx: ExecutionContext, path: string[]) {
   const [area, id, sub] = path;
   if (request.method !== 'GET') requireSameOrigin(request);
   if (request.method === 'POST' && area === 'login') return login(request, env);
@@ -326,14 +326,16 @@ export async function handleAdmin(request: Request, env: Env, path: string[]) {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?1').bind(await sha256(getCookie(request, 'vp_admin'))).run();
     return json({ ok: true }, 200, { 'set-cookie': setCookie('vp_admin', '', COOKIE_PATH, 0, 'Strict') });
   }
+  // Tidies up when the dashboard opens: the account's free cron triggers are all used by other sites.
+  if (area === 'galleries' && !id && request.method === 'GET') ctx.waitUntil(cleanup(env).catch((err) => console.error('cleanup failed', err)));
   if (area === 'galleries') return galleries(request, env, id, sub);
   if (area === 'photos' && id) return photos(request, env, id, sub);
   if (area === 'team') return team(request, env, me, id);
   throw new HttpError(404, 'not_found');
 }
 
-/** Daily tidy-up: unfinished uploads and old sign-in records. Never touches finished photos. */
-export async function cleanup(env: Env) {
+/** Tidy-up: unfinished uploads and old sign-in records. Never touches finished photos. */
+async function cleanup(env: Env) {
   const { results } = await env.DB.prepare(`SELECT id, gallery_id FROM photos WHERE status = 'pending' AND created_at < ?1 LIMIT 1000`)
     .bind(now() - 86400)
     .all<{ id: string; gallery_id: string }>();

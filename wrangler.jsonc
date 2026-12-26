@@ -19,8 +19,6 @@
     }
   ],
   "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "vincypix-galleries" }],
-  // Daily tidy-up of unfinished uploads and old sign-ins (03:00 in Tanzania)
-  "triggers": { "crons": ["0 0 * * *"] },
   "vars": {
     // Uploads stop here, safely under the 10 GB that R2 includes for free
     "STORAGE_LIMIT_BYTES": "9500000000",

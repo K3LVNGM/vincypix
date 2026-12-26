@@ -6,7 +6,7 @@
  *   emails Vincy (and an auto-reply to the client) through Resend when configured.
  */
 
-import { handleAdmin, cleanup } from './admin';
+import { handleAdmin } from './admin';
 import { handleClient } from './client';
 import { HttpError, json, str, type Env } from './lib';
 
@@ -171,7 +171,7 @@ async function appPage(request: Request, env: Env, path: string) {
 async function api(request: Request, env: Env, ctx: ExecutionContext, path: string[]) {
   try {
     if (path[0] === 'enquiry') return await handleEnquiry(request, env, ctx);
-    if (path[0] === 'admin') return await handleAdmin(request, env, path.slice(1));
+    if (path[0] === 'admin') return await handleAdmin(request, env, ctx, path.slice(1));
     if (path[0] === 'g') return await handleClient(request, env, ctx, path.slice(1));
     throw new HttpError(404, 'not_found');
   } catch (err) {
@@ -188,8 +188,5 @@ export default {
     if (parts[0] === 'g' && parts.length === 2) return appPage(request, env, '/g/');
     if (parts[0] === 'admin' && parts.length === 1) return appPage(request, env, '/admin/');
     return env.ASSETS.fetch(request);
-  },
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(cleanup(env));
   },
 } satisfies ExportedHandler<Env>;
