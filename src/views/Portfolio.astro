@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PhotoSphere from '../components/PhotoSphere.astro';
-import Gallery from '../components/Gallery.astro';
+import Wall from '../components/Wall.astro';
 import CTA from '../components/CTA.astro';
 import { t, type Lang } from '../i18n';
 
@@ -12,13 +11,19 @@ const { lang } = Astro.props;
 const d = t(lang);
 ---
 
-<BaseLayout lang={lang} title={d.nav.portfolio} description={d.portfolio.lead} dark>
-  <PhotoSphere lang={lang} />
-  <section class="section">
-    <div class="wrap">
-      <p class="mb-10 max-w-xl text-[15px] leading-relaxed text-ivory/75">{d.portfolio.lead}</p>
-      <Gallery lang={lang} filters dark />
-    </div>
-  </section>
+<BaseLayout lang={lang} title={d.nav.portfolio} description={d.meta.siteDescription}>
+  <div class="wrap top">
+    <h1>{d.portfolio.title}</h1>
+    <p>{d.portfolio.lead}</p>
+  </div>
+  <Wall lang={lang} filters />
   <CTA lang={lang} />
 </BaseLayout>
+
+<style>
+  .top {
+    display: grid;
+    gap: 14px;
+    padding-top: clamp(24px, 4vw, 56px);
+  }
+</style>

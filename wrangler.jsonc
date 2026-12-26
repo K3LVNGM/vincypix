@@ -8,7 +8,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/g/*", "/admin", "/admin/*"]
   },
   "d1_databases": [
     {
@@ -18,11 +18,17 @@
       "migrations_dir": "migrations"
     }
   ],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "vincypix-galleries" }],
+  // Daily tidy-up of unfinished uploads and old sign-ins (03:00 in Tanzania)
+  "triggers": { "crons": ["0 0 * * *"] },
   "vars": {
+    // Uploads stop here, safely under the 10 GB that R2 includes for free
+    "STORAGE_LIMIT_BYTES": "9500000000",
     "NOTIFY_EMAIL": "vincy@example.com",
     "FROM_EMAIL": "VincyPix <onboarding@resend.dev>"
   },
   "observability": { "enabled": true }
+  // AUTH_SECRET is created automatically by the deploy workflow.
   // Secrets (set with `wrangler secret put`):
   //   TURNSTILE_SECRET   – Cloudflare Turnstile secret key
   //   RESEND_API_KEY     – optional, sends email notifications

@@ -9,23 +9,16 @@ export const site = {
   photographer: 'Vincy',
   city: 'Arusha',
   country: 'Tanzania',
-  // TODO(Vincy): replace with real details
-  phone: '+255 700 000 000',
-  whatsapp: '255700000000', // digits only, used for wa.me links
-  email: 'hello@vincypix.com',
-  studioAddress: 'Studio address, Arusha, Tanzania',
-  mapQuery: 'Arusha, Tanzania',
-  hours: { en: 'Mon – Sat · 9:00 – 18:00', sw: 'Jumatatu – Jumamosi · 3:00 asubuhi – 12:00 jioni' },
-  socials: {
-    instagram: 'https://instagram.com/',
-    facebook: 'https://facebook.com/',
-    tiktok: 'https://tiktok.com/',
-    youtube: 'https://youtube.com/',
-  },
-  stats: { weddings: 150, safaris: 60, clients: 400, years: 8 },
-  // Cloudflare Turnstile site key. The default is Cloudflare's public TEST key (always passes).
-  turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
-} as const;
+  // TODO(Vincy): fill in the real details. Anything left empty is hidden across the site.
+  phone: '', // e.g. '+255 7xx xxx xxx'
+  whatsapp: '', // digits only, used for wa.me links, e.g. '2557xxxxxxxx'
+  email: '',
+  studioAddress: 'Arusha, Tanzania',
+  hours: { en: 'Mon to Sat, 9:00 to 18:00', sw: 'Jumatatu hadi Jumamosi, saa 3:00 asubuhi hadi 12:00 jioni' },
+  socials: [] as string[], // full profile links, e.g. 'https://instagram.com/…'
+  // Cloudflare Turnstile site key. Without one the spam check is not shown.
+  turnstileSiteKey: (import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '') as string,
+};
 
 export const waLink = (text = '') =>
   `https://wa.me/${site.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`;

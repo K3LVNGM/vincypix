@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://vincypix.workers.dev/sitemap-index.xml
+Sitemap: https://vincypix.k3lvnsite.workers.dev/sitemap-index.xml

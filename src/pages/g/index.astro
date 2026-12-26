@@ -1,0 +1,12 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import '../../styles/client-gallery.css';
+---
+
+<AppLayout title="Your gallery, VincyPix">
+  <main id="app"></main>
+  <noscript><p class="wrap section">Please turn on JavaScript to see your photos.</p></noscript>
+  <script>
+    import '../../scripts/client-gallery';
+  </script>
+</AppLayout>
