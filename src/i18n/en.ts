@@ -32,6 +32,7 @@ const en = {
     whatsapp: 'Chat on WhatsApp',
     allWork: 'All work',
     sample: 'sample photo',
+    sampleReview: 'Sample review',
     placeholderNote: 'These are sample photos. Vincy’s own work is on its way.',
     pricesNote: 'Prices in Tanzanian Shillings and US Dollars. Park fees, flights and accommodation are not included unless stated.',
     faq: 'Questions',
@@ -43,6 +44,7 @@ const en = {
     intro: 'I shoot weddings, safaris, companies, celebrations and portraits across northern Tanzania.',
     introMore:
       'Great photographs are waited for: the right light, the honest laugh, the lion that finally turns its head. I bring patience, so you can live the day and still keep it.',
+    slider: { title: 'Faces, light and the wild', previous: 'Previous', next: 'Next', pause: 'Pause', play: 'Play' },
     servicesTitle: 'What I photograph',
     safariTitle: 'Bring a photographer on safari',
     safariText:
@@ -55,6 +57,7 @@ const en = {
       { t: 'Dusk', d: 'One last look before we turn for home. You go to dinner. I go through the day’s frames and start choosing.' },
     ],
     reviewsTitle: 'What clients say',
+    reviewsNote: 'These are sample reviews. Words from Vincy’s own clients are on their way.',
     galleryTitle: 'Your photos arrive in a private gallery',
     galleryText: 'No USB sticks and no compressed WhatsApp copies. You get your own link to open on any phone or computer and share with family.',
     galleryPoints: [

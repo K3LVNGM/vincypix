@@ -1,5 +1,5 @@
 ---
-/* Client reviews. Shows nothing until src/data/reviews.ts has real ones. */
+/* Client reviews from src/data/reviews.ts. Samples carry a label. Shows nothing while the list is empty. */
 import { reviews } from '../data/reviews';
 import { t, type Lang } from '../i18n';
 
@@ -14,12 +14,14 @@ const d = t(lang);
   reviews.length > 0 && (
     <section class="wrap section">
       <h2>{d.home.reviewsTitle}</h2>
+      {reviews.some((r) => r.sample) && <p class="note mute">{d.home.reviewsNote}</p>}
       <ul>
         {reviews.map((r) => (
           <li>
+            {r.sample && <p class="tag">{d.common.sampleReview}</p>}
             <blockquote>{r.quote[lang]}</blockquote>
             <p>
-              <b>{r.name}</b>, {r.about[lang]}
+              <b>{r.name[lang]}</b>, {r.about[lang]}
             </p>
           </li>
         ))}
@@ -29,6 +31,17 @@ const d = t(lang);
 }
 
 <style>
+  .note {
+    margin-top: 14px;
+  }
+  .tag {
+    justify-self: start;
+    padding: 3px 10px;
+    border-radius: 3px;
+    background: var(--blossom);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
   ul {
     display: grid;
     gap: 40px clamp(28px, 4vw, 64px);
