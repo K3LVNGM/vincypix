@@ -3,7 +3,7 @@
 
 /*
   VincyPix design rules
-  1. Photographs are shown whole and nothing is printed over them.
+  1. Photographs are shown whole and nothing is printed over them. Only the slider crops, to an even 4:5.
   2. Photos sit in a "wall": rows of equal height, edge to edge.
   3. Colour comes from the photographs. Jacaranda, from Arusha's trees, is kept for what people press.
 */
@@ -171,6 +171,12 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+/* On a phone every button runs the full width of its column. */
+@media (max-width: 759px) {
+  .site .btn {
+    width: 100%;
+  }
 }
 
 /* The photo wall. Every item carries --r, its width divided by its height. */

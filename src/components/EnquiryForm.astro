@@ -186,6 +186,11 @@ const labels = {
   .svc-opt {
     position: relative;
   }
+  @media (max-width: 759px) {
+    .svc-opt {
+      flex: 1 1 auto;
+    }
+  }
   .svc-opt input {
     position: absolute;
     opacity: 0;
@@ -193,6 +198,7 @@ const labels = {
   .svc-opt span {
     display: flex;
     align-items: center;
+    justify-content: center;
     min-height: 46px;
     padding: 0 16px;
     border: 1.5px solid #8b859d;

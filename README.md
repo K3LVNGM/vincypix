@@ -21,7 +21,7 @@ Gallery photos live in the private R2 bucket `vincypix-galleries`. Uploads stop 
 | Portfolio photos (title, place, category) | `src/data/photos.ts` + files in `src/assets/photos/` |
 | All English text | `src/i18n/en.ts` |
 | All Kiswahili text | `src/i18n/sw.ts` |
-| Client reviews | `src/data/reviews.ts` (the section stays hidden while the list is empty) |
+| Client reviews | `src/data/reviews.ts` (samples are marked `sample: true` and labelled on the site; the section is hidden while the list is empty) |
 | Photos of Vincy (portrait, at work) | `vincy` at the end of `src/data/photos.ts` |
 
 The table above is the whole content of the site. What is still missing stays hidden instead of showing a made-up value:
@@ -30,6 +30,7 @@ The table above is the whole content of the site. What is still missing stays hi
 - **Photos:** the current ones are sample images from MotionSites and are labelled as samples. To add a real photo, drop the
   file in `src/assets/photos/`, list it in `photos.ts` and give it a `place`; its "sample" label then disappears.
   File names are also used in `src/views/*` and in `src/components/SafariDay.astro` (five landscape photos, one per hour).
+  The slider on the home page uses the `slides` list in `src/views/Home.astro`.
 - **Page colours:** the colour beside the opening photo of a page is read from the photo itself (`src/data/tone.ts`).
 
 ## Run locally

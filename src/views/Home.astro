@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Slider from '../components/Slider.astro';
 import SafariDay from '../components/SafariDay.astro';
 import Reviews from '../components/Reviews.astro';
 import CTA from '../components/CTA.astro';
@@ -20,6 +21,7 @@ const rows = [
   [['elephant-hero.jpg', 'safari'], ['gown-ivory.webp', 'weddings']],
   [['night-shared.webp', 'events'], ['lion-gaze.webp', 'safari'], ['corp-back.webp', 'corporate']],
 ] as const;
+const slides = ['night-cafe.webp', 'gown-ivory.webp', 'lion-gaze.webp', 'night-umbrella.webp', 'corp-profile.webp', 'night-river.webp', 'elephant-portrait.jpg', 'night-scarf.webp', 'gown-champagne.webp', 'corp-back.webp', 'night-lamp.webp', 'herd.webp'];
 const services = [
   ['weddings', 'gown-sage.webp'],
   ['safari', 'dust.webp'],
@@ -52,6 +54,8 @@ const demo = ['gown-champagne.webp', 'night-river.webp', 'gown-sage.webp', 'nigh
       ))
     }
   </section>
+
+  <Slider lang={lang} files={slides} />
 
   <section class="wrap section">
     <h2>{h.servicesTitle}</h2>

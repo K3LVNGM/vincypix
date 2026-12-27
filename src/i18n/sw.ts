@@ -34,6 +34,7 @@ const sw: Dict = {
     whatsapp: 'Ongea nasi WhatsApp',
     allWork: 'Kazi zote',
     sample: 'picha ya mfano',
+    sampleReview: 'Maoni ya mfano',
     placeholderNote: 'Hizi ni picha za mfano. Kazi za Vincy mwenyewe zinakuja.',
     pricesNote: 'Bei ziko kwa Shilingi za Kitanzania na Dola za Kimarekani. Ada za hifadhi, ndege na malazi hazijajumuishwa isipokuwa imeelezwa.',
     faq: 'Maswali',
@@ -45,6 +46,7 @@ const sw: Dict = {
     intro: 'Napiga picha za harusi, safari, makampuni, sherehe na picha binafsi kote kaskazini mwa Tanzania.',
     introMore:
       'Picha nzuri husubiriwa: mwanga sahihi, kicheko cha kweli, simba anayegeuza kichwa hatimaye. Ninaleta subira, ili wewe ufurahie siku yako na bado uitunze.',
+    slider: { title: 'Nyuso, mwanga na pori', previous: 'Nyuma', next: 'Mbele', pause: 'Simamisha', play: 'Endesha' },
     servicesTitle: 'Ninachopiga picha',
     safariTitle: 'Nenda safari na mpiga picha',
     safariText:
@@ -57,6 +59,7 @@ const sw: Dict = {
       { t: 'Machweo', d: 'Tunatazama mara ya mwisho kabla ya kurudi. Wewe unaenda kula chakula cha jioni. Mimi napitia picha za siku na kuanza kuchagua.' },
     ],
     reviewsTitle: 'Wateja wanasema',
+    reviewsNote: 'Haya ni maoni ya mfano. Maneno ya wateja wa Vincy mwenyewe yanakuja.',
     galleryTitle: 'Picha zako zinafika kwenye albamu yako binafsi',
     galleryText: 'Hakuna flash wala picha zilizopunguzwa ubora za WhatsApp. Unapata kiungo chako cha kufungua kwenye simu au kompyuta yoyote na kushiriki na familia.',
     galleryPoints: [
