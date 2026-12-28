@@ -54,7 +54,7 @@ export const byCat = (c: Category) => photos.filter((p) => p.cat === c);
  *             tall). Turns on the big name opening of the home page.
  *   cutoutIsSample: true while the cut-out is a made-up stand-in. Shows "Sample photo, not Vincy".
  *             Set it to false together with his real photo.
- *   portrait: opens the About page
+ *   portrait: a full photo of Vincy, for the About page and the About panel on the home page
  *   atWork:   Vincy on safari, with a couple, in the studio or editing (home page)
  */
 export const vincy: { cutout: string; cutoutIsSample: boolean; portrait: string; atWork: string[] } = { cutout: 'sample-photographer.webp', cutoutIsSample: true, portrait: '', atWork: [] };

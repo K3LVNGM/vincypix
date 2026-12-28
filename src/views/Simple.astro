@@ -3,8 +3,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import PackageCards from '../components/PackageCards.astro';
+import Head from '../components/Head.astro';
 import Wall from '../components/Wall.astro';
-import CTA from '../components/CTA.astro';
+import { byCat } from '../data/photos';
 import { t, type Lang } from '../i18n';
 import type { ServiceKey } from '../data/packages';
 
@@ -15,77 +16,76 @@ interface Props {
 const { lang, service } = Astro.props;
 const d = t(lang);
 const p = d[service];
-const photo = { corporate: 'corp-back.webp', events: 'night-cafe.webp', studio: 'gown-champagne.webp' }[service];
+const name = d.services[service].title;
 ---
 
-<BaseLayout lang={lang} title={d.services[service].title} description={p.lead}>
-  <PageHero title={p.title} lead={p.lead} photo={photo} />
+<BaseLayout lang={lang} title={name} description={p.lead}>
+  <PageHero label={name} title={p.title} lead={p.lead} photos={byCat(service).map((x) => x.file)} />
 
-  <section class="wrap section">
-    {
-      service === 'corporate' && (
-        <ul class="rows offers">
+  {
+    service === 'corporate' && (
+      <section class="panel">
+        <ul class="tiles rise">
           {d.corporate.offers.map((o) => (
             <li>
-              <h3>{o.t}</h3>
+              <h2 class="h3">{o.t}</h2>
               <p>{o.d}</p>
             </li>
           ))}
         </ul>
-      )
-    }
-    {
-      service === 'events' && (
+      </section>
+    )
+  }
+  {
+    service === 'events' && (
+      <section class="panel">
         <ul class="list">
           {d.events.list.map((x) => (
             <li>{x}</li>
           ))}
         </ul>
-      )
-    }
-    {
-      service === 'studio' && (
-        <div class="pair">
-          {([['equipmentTitle', 'equipment'], ['rulesTitle', 'rules']] as const).map(([a, b]) => (
-            <div>
-              <h2>{d.studio[a]}</h2>
-              <ul class="rows">
-                {d.studio[b].map((x) => (
-                  <li>{x}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )
-    }
-  </section>
+      </section>
+    )
+  }
+  {
+    service === 'studio' && (
+      <div class="pair">
+        {([['equipmentTitle', 'equipment'], ['rulesTitle', 'rules']] as const).map(([a, b]) => (
+          <section class="panel">
+            <Head title={d.studio[a]} />
+            <ul class="rows">
+              {d.studio[b].map((x) => (
+                <li>{x}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    )
+  }
 
   <Wall lang={lang} category={service} />
-  <section class="wrap section" id="packages"><PackageCards lang={lang} service={service} title={p.packagesTitle} /></section>
-  <CTA lang={lang} />
+  <PackageCards lang={lang} service={service} title={p.packagesTitle} id="packages" />
 </BaseLayout>
 
 <style>
-  .list {
-    font-size: var(--h2);
-    font-weight: 600;
+  .h3 {
+    font-size: var(--h3);
     letter-spacing: -0.035em;
-    line-height: 1.18;
+  }
+  .list {
+    padding-block: 6px 12px;
+    font-size: var(--h2);
+    font-weight: 500;
+    font-stretch: 114%;
+    letter-spacing: -0.05em;
+    line-height: 1.14;
   }
   .pair {
     display: grid;
-    gap: 48px;
-  }
-  .pair ul {
-    margin-top: 24px;
+    gap: var(--gutter);
   }
   @media (min-width: 860px) {
-    .offers li {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      gap: 24px;
-    }
     .pair {
       grid-template-columns: 1fr 1fr;
     }

@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import PackageCards from '../components/PackageCards.astro';
 import Wall from '../components/Wall.astro';
 import Faq from '../components/Faq.astro';
-import CTA from '../components/CTA.astro';
+import Head from '../components/Head.astro';
 import { t, type Lang } from '../i18n';
 import { addOns, fmtTZS, fmtUSD } from '../data/packages';
 
@@ -17,21 +17,21 @@ const w = d.weddings;
 ---
 
 <BaseLayout lang={lang} title={d.nav.weddings} description={w.lead}>
-  <PageHero title={w.title} lead={w.lead} photo="gown-ivory.webp" />
+  <PageHero label={d.nav.weddings} title={w.title} lead={w.lead} photos={['gown-sage.webp', 'night-cafe.webp', 'gown-ivory.webp', 'night-river.webp', 'gown-champagne.webp']} />
 
-  <section class="wrap section split">
-    <h2>{d.common.process}</h2>
-    <ol class="rows steps">
+  <section class="panel">
+    <Head title={d.common.process} />
+    <ol class="tiles steps rise">
       {w.steps.map((s) => <li><h3>{s.t}</h3><p>{s.d}</p></li>)}
     </ol>
   </section>
 
   <Wall lang={lang} category="weddings" />
 
-  <section class="wrap section" id="packages">
-    <PackageCards lang={lang} service="weddings" title={w.packagesTitle} />
-    <div class="split extra">
-      <h3>{w.addOnsTitle}</h3>
+  <PackageCards lang={lang} service="weddings" title={w.packagesTitle} id="packages" />
+  <section class="panel">
+    <div class="split">
+      <Head title={w.addOnsTitle} />
       <ul class="rows">
         {
           addOns.weddings.map((a) => (
@@ -45,8 +45,7 @@ const w = d.weddings;
     </div>
   </section>
 
-  <section class="wrap section faq"><Faq title={d.common.faq} items={w.faqs} /></section>
-  <CTA lang={lang} />
+  <section class="panel"><Faq title={d.common.faq} items={w.faqs} /></section>
 </BaseLayout>
 
 <style>
@@ -54,21 +53,14 @@ const w = d.weddings;
     counter-reset: s;
   }
   .steps li {
-    position: relative;
-    padding-left: 3rem;
     counter-increment: s;
   }
   .steps li::before {
     content: counter(s);
-    position: absolute;
-    left: 0;
     font-size: 1.6rem;
-    font-weight: 600;
-    line-height: 1.1;
+    font-weight: 500;
+    line-height: 1;
     color: var(--press);
-  }
-  .extra {
-    margin-top: 48px;
   }
   .add {
     display: flex;
@@ -78,8 +70,5 @@ const w = d.weddings;
   .add span:last-child {
     text-align: right;
     font-weight: 600;
-  }
-  .faq {
-    padding-top: 0;
   }
 </style>

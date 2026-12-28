@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import Wall from '../components/Wall.astro';
-import CTA from '../components/CTA.astro';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -9,21 +9,10 @@ interface Props {
 }
 const { lang } = Astro.props;
 const d = t(lang);
+const photos = ['night-umbrella.webp', 'gown-ivory.webp', 'lion-gaze.webp', 'corp-back.webp', 'elephant-portrait.jpg', 'night-cafe.webp', 'gown-sage.webp', 'corp-profile.webp', 'night-lamp.webp'];
 ---
 
 <BaseLayout lang={lang} title={d.nav.portfolio} description={d.meta.siteDescription}>
-  <div class="wrap top">
-    <h1>{d.portfolio.title}</h1>
-    <p>{d.portfolio.lead}</p>
-  </div>
+  <PageHero label={d.common.allWork} title={d.portfolio.title} lead={d.portfolio.lead} photos={photos} />
   <Wall lang={lang} filters />
-  <CTA lang={lang} />
 </BaseLayout>
-
-<style>
-  .top {
-    display: grid;
-    gap: 14px;
-    padding-top: clamp(24px, 4vw, 56px);
-  }
-</style>

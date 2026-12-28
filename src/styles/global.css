@@ -1,27 +1,33 @@
-@import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource/young-serif';
+@import '@fontsource-variable/mona-sans/wdth.css';
+@import '@fontsource-variable/geist-mono';
 
 /*
   VincyPix design rules
-  1. Photographs are shown whole and nothing is printed over them. Only the slider crops, to an even 4:5.
-  2. Photos sit in a "wall": rows of equal height, edge to edge.
-  3. Colour comes from the photographs. Coffee brown, from Arusha's slopes, is kept for what people press.
+  1. A page is a stack of rounded panels on sand: white for reading, dark for showing, coffee for prices.
+  2. One wide sans for everything. Headings are large, light and tight. Small capitals name each panel.
+  3. Colour comes from the photographs. Coffee marks what people press, and sand takes over on dark panels.
 */
 :root {
   --white: #fff;
-  --grey: #eeebe7;
+  --page: #e9e3db; /* sand, let down with white */
+  --grey: #f4f0eb; /* tiles on white */
   --ink: #2b211b;
+  --dark: #1a1410; /* dark panels */
+  --tile: #2a221c; /* tiles on dark */
   --mute: #6a5d53;
   --press: #6f4a33; /* coffee */
   --soft: #e2d2bf; /* sand */
-  --dawn: #ecd9cd; /* first light in the safari day */
   --edge: #8f8176; /* outlines of fields and choices */
-  --line: #d9d1c8;
+  --line: #ddd5cc;
   --pad: clamp(16px, 3.2vw, 48px);
-  --gap: clamp(4px, 0.5vw, 8px);
-  --h1: clamp(2.6rem, 6.2vw, 6rem);
-  --h2: clamp(1.9rem, 3.6vw, 3.4rem);
-  --h3: clamp(1.25rem, 1.6vw, 1.5rem);
+  --gap: clamp(6px, 0.6vw, 8px); /* between photos */
+  --gutter: clamp(10px, 1.1vw, 16px); /* between panels, and inside them */
+  --round: 16px;
+  --round-s: 12px;
+  --h1: clamp(2.7rem, 4.6vw, 4.6rem);
+  --h2: clamp(2.2rem, 3.6vw, 3.5rem);
+  --h3: clamp(1.2rem, 1.5vw, 1.4rem);
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
   color-scheme: light;
 }
 *,
@@ -37,7 +43,7 @@ html {
   scroll-padding-top: 90px;
 }
 body {
-  font: 400 1.0625rem/1.6 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  font: 400 1.0625rem/1.5 'Mona Sans Variable', system-ui, sans-serif;
   color: var(--ink);
   background: var(--white);
   -webkit-font-smoothing: antialiased;
@@ -51,28 +57,25 @@ video {
 h1,
 h2,
 h3 {
-  font-weight: 600;
+  font-weight: 500;
+  font-stretch: 114%;
+  word-spacing: 0.05em;
   text-wrap: balance;
 }
 h1 {
   font-size: var(--h1);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  line-height: 1;
+  letter-spacing: -0.055em;
 }
 h2 {
   font-size: var(--h2);
   line-height: 1.04;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.05em;
 }
 h3 {
   font-size: var(--h3);
   line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-.site :is(h1, h2, .services h3, .day h3) {
-  font-family: 'Young Serif', Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 p {
   text-wrap: pretty;
@@ -108,16 +111,139 @@ button {
   outline-offset: 3px;
 }
 
-.wrap {
-  padding-inline: var(--pad);
+body.site {
+  background: var(--page);
 }
-.section {
-  padding-block: clamp(64px, 9vw, 136px);
+.site main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter);
+  padding: var(--gutter);
+}
+.panel {
+  min-width: 0;
+  padding: var(--gutter);
+  border-radius: var(--round);
+  background: var(--white);
+}
+.panel.dark {
+  padding: clamp(56px, 6vw, 88px) clamp(var(--gutter), 5vw, 80px);
+  background: radial-gradient(rgb(255 255 255 / 0.075) 1px, transparent 1.4px) 50% 0 / 20px 20px var(--dark);
+  color: var(--white);
+}
+.panel.accent {
+  background: var(--press);
+  color: var(--white);
+}
+.panel :focus-visible,
+.panel:focus-visible {
+  outline-offset: 2px;
+}
+.dark :focus-visible,
+.accent :focus-visible {
+  outline-color: var(--soft);
+}
+/* The opening of a panel: its name, a headline and a line or two. */
+.head {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  max-width: 56rem;
+  padding-block: 6px 24px;
+}
+.head > p:not(.eyebrow) {
+  max-width: 40em;
+  color: var(--mute);
+}
+.dark .head {
+  justify-items: center;
+  margin-inline: auto;
+  padding-block: 0 clamp(28px, 3vw, 44px);
+  text-align: center;
+}
+.dark .head > p:not(.eyebrow) {
+  max-width: 32em;
+  color: #c3b7ab;
+}
+.accent .head > p:not(.eyebrow) {
+  color: inherit;
+}
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--press);
+}
+.dark .eyebrow {
+  color: #b3a598;
+}
+.accent .eyebrow {
+  color: var(--soft);
+}
+.hint {
+  font: 400 0.75rem/1.4 var(--mono);
+  text-transform: uppercase;
+}
+.tag {
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+/* Short facts side by side on a white panel, and plain items on a dark one. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: var(--gutter);
+}
+.tiles > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  min-height: 170px;
+  padding: 16px;
+  border-radius: var(--round-s);
+  background: var(--grey);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 60rem;
+  margin-inline: auto;
+}
+.chips > li {
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--tile);
+}
+@media (max-width: 759px) {
+  .chips > li {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+/* A framed card on a dark panel. */
+.frame {
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: var(--round);
+  background: rgb(255 255 255 / 0.035);
+}
+.frame > * {
+  border-radius: 10px;
+  background: var(--dark);
 }
 .lead {
   max-width: 34em;
-  font-size: clamp(1.125rem, 1.4vw, 1.3rem);
-  line-height: 1.5;
+  font-size: clamp(1.125rem, 1.3vw, 1.25rem);
+  line-height: 1.45;
 }
 .mute {
   color: var(--mute);
@@ -144,26 +270,48 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 50px;
-  padding: 0 24px;
+  min-height: 56px;
+  padding: 8px 24px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--round-s);
   background: var(--press);
   color: var(--white);
   font-weight: 600;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 .btn:hover {
   background: var(--ink);
 }
 .btn.quiet {
-  background: transparent;
-  color: inherit;
-  box-shadow: inset 0 0 0 1.5px currentColor;
+  background: var(--grey);
+  color: var(--ink);
 }
 .btn.quiet:hover {
-  background: var(--ink);
+  background: var(--soft);
+}
+.btn.full {
+  width: 100%;
+}
+.dark .btn,
+.accent .btn {
+  background: var(--soft);
+  color: var(--ink);
+}
+.dark .btn:hover,
+.accent .btn:hover {
+  background: var(--white);
+}
+.dark .btn.quiet {
+  background: #3a3029;
   color: var(--white);
+}
+.dark .btn.quiet:hover {
+  background: #4a3e35;
 }
 .btn:disabled {
   opacity: 0.55;
@@ -196,6 +344,7 @@ button {
   flex: var(--r) 1 calc(var(--r) * var(--row));
   aspect-ratio: var(--r);
   background: var(--grey);
+  border-radius: var(--round-s);
   overflow: hidden;
 }
 .wall img {
@@ -231,9 +380,9 @@ button {
   width: 100%;
   min-height: 50px;
   padding: 11px 13px;
-  border: 1.5px solid var(--edge);
-  border-radius: 3px;
-  background: var(--white);
+  border: 1px solid var(--edge);
+  border-radius: var(--round-s);
+  background: var(--grey);
   font-size: 1rem;
 }
 .field textarea {
@@ -246,7 +395,7 @@ button {
 }
 .notice {
   padding: 14px 16px;
-  border-radius: 3px;
+  border-radius: var(--round-s);
   background: var(--soft);
 }
 .notice.bad {
@@ -273,6 +422,22 @@ button {
   font-size: 0.95rem;
   text-align: center;
   pointer-events: none;
+}
+
+/* Photo cards rise a little as they come into view. They are never hidden. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise > * {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(48px) scale(0.96);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

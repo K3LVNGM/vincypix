@@ -40,8 +40,8 @@ const en = {
     selectThis: 'Choose this package',
   },
   home: {
-    introTitle: 'I’m Vincy, a photographer in Arusha',
-    intro: 'I shoot weddings, safaris, companies, celebrations and portraits across northern Tanzania.',
+    hello: 'Hello, I’m',
+    drag: 'Drag the photos',
     heroLine: 'Photographer in Arusha for weddings, safaris, companies, celebrations and portraits.',
     portraitSample: 'Sample photo, not Vincy',
     portraitSampleAlt: 'Sample photo of a photographer holding a camera',
@@ -49,7 +49,12 @@ const en = {
     introMore:
       'Great photographs are waited for: the right light, the honest laugh, the lion that finally turns its head. I bring patience, so you can live the day and still keep it.',
     slider: { title: 'Faces, light and the wild', previous: 'Previous', next: 'Next', pause: 'Pause', play: 'Play' },
-    servicesTitle: 'What I photograph',
+    facts: { kinds: 'kinds of shoot', packages: 'packages with a price', languages: 'languages', hire: 'studio hire per hour' },
+    servicesLabel: 'What I photograph',
+    // The last word types itself: each one in turn, stopping at the final one.
+    typed: { lead: 'An Arusha photographer for', words: ['weddings', 'safaris', 'teams', 'parties', 'you'] },
+    allWorkText: 'Every photo in one place.',
+    safariLabel: 'On safari',
     safariTitle: 'Bring a photographer on safari',
     safariText:
       'Join a safari or climb with your own photographer. From the Great Migration to sunrise on Uhuru Peak, you enjoy the journey and I make sure it is captured.',
@@ -60,8 +65,21 @@ const en = {
       { t: 'Golden hour', d: 'The hour everything has been waiting for. This is when I photograph you, with the plains behind you.' },
       { t: 'Dusk', d: 'One last look before we turn for home. You go to dinner. I go through the day’s frames and start choosing.' },
     ],
+    plan: {
+      label: 'Plan your shoot',
+      title: 'Put your shoot together in two taps',
+      text: 'Choose the kind of shoot, then the package. The price is there straight away.',
+      kind: 'Kind of shoot',
+      package: 'Package',
+      price: 'Price',
+      get: 'You get',
+      ask: 'Ask about this package',
+      hint: 'Tap a row to change it',
+    },
+    reviewsLabel: 'Reviews',
     reviewsTitle: 'What clients say',
     reviewsNote: 'These are sample reviews. Words from Vincy’s own clients are on their way.',
+    galleryLabel: 'After the shoot',
     galleryTitle: 'Your photos arrive in a private gallery',
     galleryText: 'No USB sticks and no compressed WhatsApp copies. You get your own link to open on any phone or computer and share with family.',
     galleryPoints: [

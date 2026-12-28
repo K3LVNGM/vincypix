@@ -1,8 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
-import CTA from '../components/CTA.astro';
-import { vincy } from '../data/photos';
+import Head from '../components/Head.astro';
+import { img, vincy } from '../data/photos';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -11,35 +12,53 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const a = d.about;
+const photos = ['lion-gaze.webp', 'gown-sage.webp', 'corp-back.webp', 'elephant-portrait.jpg', 'night-lamp.webp'];
 ---
 
 <BaseLayout lang={lang} title={d.nav.about} description={a.lead}>
-  <PageHero title={a.title} lead={a.lead} photo={vincy.portrait || 'census.webp'} />
-  <section class="wrap section story">{a.story.map((p) => <p class="lead">{p}</p>)}</section>
-  <section class="wrap split vals">
-    <h2>{a.valuesTitle}</h2>
-    <ul class="rows">{a.values.map((v) => <li><h3>{v.t}</h3><p>{v.d}</p></li>)}</ul>
+  <PageHero label={d.nav.about} title={a.title} lead={a.lead} photos={photos} />
+  <section class:list={['panel', 'story', { pic: vincy.portrait }]}>
+    {vincy.portrait && <Image src={img(vincy.portrait)} alt={d.home.portraitAlt} widths={[500, 900]} sizes="(min-width: 860px) 40vw, 94vw" />}
+    {a.story.map((p) => <p>{p}</p>)}
   </section>
-  <section class="wrap section split">
-    <h2>{a.gearTitle}</h2>
-    <ul class="rows">{a.gear.map((g) => <li>{g}</li>)}</ul>
+  <section class="panel">
+    <Head title={a.valuesTitle} />
+    <ul class="tiles rise">{a.values.map((v) => <li><h3>{v.t}</h3><p>{v.d}</p></li>)}</ul>
   </section>
-  <CTA lang={lang} />
+  <section class="panel dark">
+    <Head title={a.gearTitle} />
+    <ul class="chips">{a.gear.map((g) => <li>{g}</li>)}</ul>
+  </section>
 </BaseLayout>
 
 <style>
   .story {
     display: grid;
-    gap: 22px;
+    gap: var(--gutter);
+  }
+  .story p {
+    padding: 18px;
+    border-radius: var(--round-s);
+    background: var(--grey);
+    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+  }
+  .story :global(img) {
+    width: 100%;
+    border-radius: var(--round-s);
   }
   @media (min-width: 860px) {
-    .story,
-    .vals {
-      padding-left: var(--pad);
-    }
     .story {
       grid-template-columns: repeat(3, 1fr);
-      gap: 48px;
+    }
+    .story.pic {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pic :global(img) {
+      grid-row: span 3;
+      height: 100%;
+      object-fit: cover;
     }
   }
 </style>

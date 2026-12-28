@@ -1,104 +1,41 @@
 ---
-import { t, href, type Lang } from '../i18n';
-import { packages, fmtTZS, fmtUSD, type ServiceKey } from '../data/packages';
+/* The packages of one service in a panel: coffee on a service page, white where several follow each other. */
+import Head from './Head.astro';
+import Pack from './Pack.astro';
+import { t, type Lang } from '../i18n';
+import { packages, type ServiceKey } from '../data/packages';
 
 interface Props {
   lang: Lang;
   service: ServiceKey;
   title: string;
+  id: string;
+  plain?: boolean;
 }
-const { lang, service, title } = Astro.props;
+const { lang, service, title, id, plain = false } = Astro.props;
 const d = t(lang);
 ---
 
-<h2>{title}</h2>
-<div class="cols">
-  {
-    packages[service].map((p) => (
-      <article class:list={{ top: p.featured }}>
-        <h3>{p.name[lang]}</h3>
-        {p.featured && <p class="tag">{d.common.recommended}</p>}
-        <p class="sum">{p.summary[lang]}</p>
-        <p class="price">
-          <b>{fmtTZS(p.tzs)}</b>
-          <span>
-            {fmtUSD(p.usd)}
-            {p.unit && <>, {p.unit[lang]}</>}
-          </span>
-        </p>
-        <ul>
-          {p.features.map((f) => (
-            <li>{f[lang]}</li>
-          ))}
-        </ul>
-        <a href={`${href('/contact', lang)}?service=${service}&package=${p.id}#enquiry`} class:list={['btn', { quiet: !p.featured }]} aria-label={`${d.common.selectThis}: ${p.name[lang]}`}>
-          {d.common.selectThis}
-        </a>
-      </article>
-    ))
-  }
-</div>
-<p class="small mute">{d.common.pricesNote}</p>
+<section id={id} class:list={['panel', { accent: !plain }]}>
+  <Head label={plain ? d.nav.packages : d.services[service].title} title={title} text={plain ? d.services[service].text : undefined} />
+  <div class="cols">
+    {packages[service].map((p) => <Pack lang={lang} service={service} pack={p} />)}
+  </div>
+  <p class="small">{d.common.pricesNote}</p>
+  <slot />
+</section>
 
 <style>
   .cols {
     display: grid;
-    margin-block: clamp(24px, 3vw, 44px) 20px;
+    gap: var(--gutter);
   }
-  article {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 28px clamp(18px, 2vw, 32px) 32px;
-    border-top: 1px solid var(--line);
-  }
-  .top {
-    background: var(--soft);
-    border-top-color: var(--soft);
-  }
-  .tag {
-    margin-top: -12px;
-    font-weight: 600;
-  }
-  .price {
-    display: grid;
-    line-height: 1.35;
-  }
-  .price b {
-    font-size: clamp(1.7rem, 2.3vw, 2.2rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-  }
-  ul {
-    display: grid;
-    gap: 7px;
-    margin-bottom: 10px;
-    line-height: 1.45;
-  }
-  li {
-    padding-left: 1.1em;
-    text-indent: -1.1em;
-  }
-  li::before {
-    content: '+';
-    display: inline-block;
-    width: 1.1em;
-    text-indent: 0;
-    color: var(--press);
-    font-weight: 700;
-  }
-  .btn {
-    margin-top: auto;
+  .small {
+    margin-top: var(--gutter);
   }
   @media (min-width: 940px) {
     .cols {
-      grid-template-columns: repeat(3, 1fr);
-    }
-    article {
-      border-top: 1px solid var(--line);
-    }
-    article + article:not(.top) {
-      border-left: 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

@@ -1,0 +1,134 @@
+---
+/* One package. The recommended one is dark. */
+import { t, href, type Lang } from '../i18n';
+import { fmtTZS, fmtUSD, type Pkg, type ServiceKey } from '../data/packages';
+
+interface Props {
+  lang: Lang;
+  service: ServiceKey;
+  pack: Pkg;
+  /** Shown above the name when cards from different services stand together. */
+  kind?: string;
+}
+const { lang, service, pack: p, kind } = Astro.props;
+const d = t(lang);
+---
+
+<article class:list={{ dark: p.featured }}>
+  <div class="top">
+    <div>
+      {kind && <p class="eyebrow">{kind}</p>}
+      <h3>{p.name[lang]}</h3>
+    </div>
+    {p.featured && <p class="hint">{d.common.recommended}</p>}
+  </div>
+  <p class="sum">{p.summary[lang]}</p>
+  <ul>
+    {p.features.map((f) => <li>{f[lang]}</li>)}
+  </ul>
+  <p class="price">
+    <b>{fmtTZS(p.tzs)}</b>
+    <span>
+      {fmtUSD(p.usd)}{p.unit && <>, {p.unit[lang]}</>}
+    </span>
+  </p>
+  <a href={`${href('/contact', lang)}?service=${service}&package=${p.id}#enquiry`} class="btn full" aria-label={`${d.common.selectThis}: ${p.name[lang]}`}>
+    {d.common.selectThis}
+  </a>
+</article>
+
+<style>
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border-radius: var(--round-s);
+    background: var(--grey);
+    color: var(--ink);
+  }
+  :global(.accent) article {
+    background: var(--white);
+  }
+  article.dark {
+    background: var(--dark);
+    color: var(--white);
+  }
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+  h3 {
+    font-size: 1.5rem;
+    letter-spacing: -0.045em;
+  }
+  article:not(.dark) .eyebrow {
+    color: var(--press);
+  }
+  .hint {
+    flex: none;
+    max-width: 50%;
+    padding: 5px 8px;
+    border: 1px solid currentColor;
+    border-radius: 7px;
+    color: var(--soft);
+  }
+  .sum {
+    color: var(--mute);
+  }
+  .dark .sum,
+  .dark .price span {
+    color: #c3b7ab;
+  }
+  ul {
+    display: grid;
+    gap: 9px;
+    margin-block: 6px 18px;
+    line-height: 1.4;
+  }
+  li {
+    position: relative;
+    padding-left: 26px;
+  }
+  /* Tick */
+  li::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 0.28em;
+    width: 6px;
+    height: 11px;
+    border: solid var(--press);
+    border-width: 0 1.7px 1.7px 0;
+    transform: rotate(42deg);
+  }
+  .dark li::before {
+    border-color: var(--soft);
+  }
+  .price {
+    display: grid;
+    gap: 2px;
+    margin-top: auto;
+    line-height: 1.35;
+  }
+  .price b {
+    font-size: clamp(1.8rem, 2.4vw, 2.3rem);
+    font-weight: 500;
+    font-stretch: 112%;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+  }
+  .price span {
+    color: var(--mute);
+  }
+  /* The light cards keep a dark button, whatever panel they stand on. */
+  article:not(.dark) .btn {
+    background: var(--dark);
+    color: var(--white);
+  }
+  article:not(.dark) .btn:hover {
+    background: var(--press);
+  }
+</style>
