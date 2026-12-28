@@ -19,15 +19,15 @@ const h = d.home;
 const r = (f: string) => (img(f).width / img(f).height).toFixed(4);
 const rows = [
   [['elephant-hero.jpg', 'safari'], ['gown-ivory.webp', 'weddings']],
-  [['night-shared.webp', 'events'], ['lion-gaze.webp', 'safari'], ['corp-back.webp', 'corporate']],
+  [['night-cafe.webp', 'events'], ['lion-gaze.webp', 'safari'], ['corp-back.webp', 'corporate']],
 ] as const;
-const slides = ['night-cafe.webp', 'gown-ivory.webp', 'lion-gaze.webp', 'night-umbrella.webp', 'corp-profile.webp', 'night-river.webp', 'elephant-portrait.jpg', 'night-scarf.webp', 'gown-champagne.webp', 'corp-back.webp', 'night-lamp.webp', 'herd.webp'];
+const slides = ['corp-cap.webp', 'gown-ivory.webp', 'lion-gaze.webp', 'night-umbrella.webp', 'corp-profile.webp', 'census.webp', 'elephant-portrait.jpg', 'night-lamp.webp', 'gown-champagne.webp', 'corp-back.webp', 'gown-sage.webp', 'herd.webp'];
 const services = [
   ['weddings', 'gown-sage.webp'],
   ['safari', 'dust.webp'],
   ['corporate', 'corp-profile.webp'],
-  ['events', 'night-umbrella.webp'],
-  ['studio', 'night-lamp.webp'],
+  ['events', 'night-cafe.webp'],
+  ['studio', 'gown-champagne.webp'],
 ] as const;
 const from = (k: (typeof services)[number][0]) => fmtTZS(Math.min(...packages[k].map((p) => p.tzs)));
 const demo = ['gown-champagne.webp', 'night-river.webp', 'gown-sage.webp', 'night-cafe.webp', 'gown-ivory.webp', 'night-lamp.webp', 'night-plum.webp'];
@@ -146,7 +146,7 @@ const demo = ['gown-champagne.webp', 'night-river.webp', 'gown-sage.webp', 'nigh
   }
   .shot:focus-visible {
     outline-offset: -6px;
-    outline-color: var(--blossom);
+    outline-color: var(--soft);
   }
   .hello {
     display: grid;
@@ -191,7 +191,7 @@ const demo = ['gown-champagne.webp', 'night-river.webp', 'gown-sage.webp', 'nigh
   }
   .services a:hover h3 {
     text-decoration: underline;
-    text-decoration-color: var(--jacaranda);
+    text-decoration-color: var(--press);
   }
   .services h3 {
     font-size: clamp(1.4rem, 2.6vw, 2.3rem);
@@ -245,7 +245,7 @@ const demo = ['gown-champagne.webp', 'night-river.webp', 'gown-sage.webp', 'nigh
   .phone p {
     padding: 44px 18px 20px;
     border-radius: 24px 24px 0 0;
-    background: var(--blossom);
+    background: var(--soft);
     font-size: 1.9rem;
     font-weight: 600;
     letter-spacing: -0.04em;
@@ -264,7 +264,7 @@ const demo = ['gown-champagne.webp', 'night-river.webp', 'gown-sage.webp', 'nigh
     padding: clamp(48px, 7vw, 112px) var(--pad);
   }
   .say li {
-    border-color: #b9b6c6;
+    border-color: var(--edge);
   }
   @media (min-width: 900px) {
     .gallery {

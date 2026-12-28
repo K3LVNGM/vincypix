@@ -22,7 +22,7 @@ h2 {
   gap: 14svh;
   min-height: 100svh;
   padding: 22px var(--pad) 48px;
-  background: var(--blossom);
+  background: var(--soft);
 }
 .door > div {
   display: grid;
@@ -42,7 +42,7 @@ h2 {
   color: var(--white);
 }
 .top :focus-visible {
-  outline-color: var(--blossom);
+  outline-color: var(--soft);
 }
 .top nav {
   display: flex;
@@ -88,7 +88,7 @@ h2 {
   display: block;
   height: 100%;
   min-width: 3px;
-  background: var(--jacaranda);
+  background: var(--press);
   transition: width 0.4s;
 }
 .meter.full i {
@@ -146,7 +146,7 @@ h2 {
   background: var(--grey);
 }
 .share {
-  background: var(--blossom);
+  background: var(--soft);
 }
 .share > div:first-child {
   display: grid;
@@ -158,18 +158,18 @@ h2 {
 }
 .drop {
   justify-items: center;
-  border: 2px dashed #8b859d;
+  border: 2px dashed var(--edge);
   text-align: center;
 }
 .drop.over {
-  border-color: var(--jacaranda);
-  background: var(--blossom);
+  border-color: var(--press);
+  background: var(--soft);
 }
 .drop.busy > :not(.progress) {
   display: none;
 }
 .sr:focus-visible + .btn {
-  outline: 3px solid var(--jacaranda);
+  outline: 3px solid var(--press);
   outline-offset: 3px;
 }
 .progress {
@@ -210,7 +210,7 @@ h2 {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--jacaranda);
+  color: var(--press);
   font-weight: 600;
 }
 .grid button:hover {
@@ -247,7 +247,7 @@ dialog > * + * {
   margin-top: 18px;
 }
 dialog::backdrop {
-  background: rgb(31 24 54 / 0.72);
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
 }
 .two {
   display: grid;
