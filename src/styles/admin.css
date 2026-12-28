@@ -269,7 +269,7 @@ dialog::backdrop {
   width: fit-content;
   margin-inline: auto;
   padding: 13px 20px;
-  border-radius: 3px;
+  border-radius: 10px;
   background: var(--ink);
   color: var(--white);
 }

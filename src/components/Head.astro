@@ -1,0 +1,17 @@
+---
+/* The opening of a panel: small label, headline, a line or two. */
+interface Props {
+  label?: string;
+  title: string;
+  text?: string;
+  id?: string;
+}
+const { label, title, text, id } = Astro.props;
+---
+
+<div class="head">
+  {label && <p class="eyebrow">{label}</p>}
+  <h2 id={id}>{title}</h2>
+  {text && <p>{text}</p>}
+  <slot />
+</div>

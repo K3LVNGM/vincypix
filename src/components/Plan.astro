@@ -1,0 +1,199 @@
+---
+/* Pick a kind of shoot and a package, see the price, and carry both into the enquiry form. */
+import Head from './Head.astro';
+import Fan from './Fan.astro';
+import { byCat, photos } from '../data/photos';
+import { packages, fmtTZS, fmtUSD, type ServiceKey } from '../data/packages';
+import { t, href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const p = d.home.plan;
+const kinds: ServiceKey[] = ['weddings', 'safari', 'corporate', 'events', 'studio'];
+const data = kinds.map((k) => ({
+  id: k,
+  name: d.services[k].title,
+  // Start on the recommended package.
+  first: Math.max(0, packages[k].findIndex((x) => x.featured)),
+  packages: packages[k].map((x) => ({
+    id: x.id,
+    name: x.name[lang],
+    price: fmtTZS(x.tzs),
+    unit: [fmtUSD(x.usd), x.unit?.[lang]].filter(Boolean).join(', '),
+    get: x.features.slice(0, 3).map((f) => f[lang]).join(', '),
+  })),
+}));
+const link = `${href('/contact', lang)}?service=%s&package=%p#enquiry`;
+const one = data[0];
+const pack = one.packages[one.first];
+---
+
+<section class="panel dark plan" data-plan={JSON.stringify(data)} data-link={link}>
+  <Head label={p.label} title={p.title} text={p.text} />
+  <div class="pair">
+    <div class="frame">
+      <div class="prints">
+        {kinds.map((k, i) => <div class:list={['deck', { on: i === 0 }]}><Fan files={byCat(k).slice(0, 5).map((x) => x.file)} /></div>)}
+        {photos.some((x) => !x.place) && <p class="under eyebrow">{d.common.sample}</p>}
+      </div>
+    </div>
+    <div class="frame">
+      <div class="rows-box">
+        <div aria-live="polite">
+          <button type="button" data-turn="kind"><span class="eyebrow">{p.kind}</span><b data-kind>{one.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="1.7"></path></svg></button>
+          <button type="button" data-turn="package"><span class="eyebrow">{p.package}</span><b data-package>{pack.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="1.7"></path></svg></button>
+          <div><span class="eyebrow">{p.price}</span><b data-price>{pack.price}</b><small data-unit>{pack.unit}</small></div>
+          <div><span class="eyebrow">{p.get}</span><p data-get>{pack.get}</p></div>
+        </div>
+        <a class="btn" href={link.replace('%s', one.id).replace('%p', pack.id)}>{p.ask}</a>
+      </div>
+    </div>
+  </div>
+  <p class="hint">{p.hint}</p>
+</section>
+
+<script>
+  const plan = document.querySelector<HTMLElement>('.plan')!;
+  type Kind = { id: string; name: string; first: number; packages: { id: string; name: string; price: string; unit: string; get: string }[] };
+  const kinds = JSON.parse(plan.dataset.plan!) as Kind[];
+  const decks = plan.querySelectorAll('.deck');
+  const put = (key: string, text: string) => (plan.querySelector<HTMLElement>(`[data-${key}]`)!.textContent = text);
+  let k = 0;
+  let n = kinds[0].first;
+  const show = () => {
+    const kind = kinds[k];
+    const pack = kind.packages[n];
+    put('kind', kind.name);
+    put('package', pack.name);
+    put('price', pack.price);
+    put('unit', pack.unit);
+    put('get', pack.get);
+    decks.forEach((x, i) => x.classList.toggle('on', i === k));
+    plan.querySelector('a')!.href = plan.dataset.link!.replace('%s', kind.id).replace('%p', pack.id);
+  };
+  plan.querySelector('[data-turn=kind]')!.addEventListener('click', () => {
+    k = (k + 1) % kinds.length;
+    n = kinds[k].first;
+    show();
+  });
+  plan.querySelector('[data-turn=package]')!.addEventListener('click', () => {
+    n = (n + 1) % kinds[k].packages.length;
+    show();
+  });
+</script>
+
+<style>
+  .pair {
+    display: grid;
+    gap: 16px;
+    max-width: 1080px;
+    margin-inline: auto;
+  }
+  .prints {
+    position: relative;
+    display: grid;
+    height: 100%;
+    min-height: 300px;
+    overflow: hidden;
+  }
+  .deck {
+    grid-area: 1 / 1;
+    align-self: center;
+    opacity: 0;
+    transform: scale(0.92);
+    transition:
+      opacity 0.4s ease,
+      transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .deck.on {
+    opacity: 1;
+    transform: none;
+  }
+  .under {
+    position: absolute;
+    left: 16px;
+    bottom: 12px;
+  }
+  .rows-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    padding: 8px;
+  }
+  .rows-box > div > * {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    min-height: 74px;
+    align-content: center;
+    padding: 12px 56px 12px 12px;
+    border: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.09);
+    background: none;
+    color: inherit;
+    text-align: left;
+    line-height: 1.35;
+  }
+  .rows-box > div > :last-child {
+    min-height: 112px;
+    padding-right: 12px;
+    border-bottom: 0;
+  }
+  button {
+    position: relative;
+    border-radius: 8px;
+  }
+  button:hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+  button:focus-visible {
+    outline-offset: -3px;
+  }
+  button svg {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 20px;
+    margin-top: -10px;
+    color: #c3b7ab;
+    transition: transform 0.4s ease;
+  }
+  button:hover svg {
+    color: var(--white);
+  }
+  button:active svg {
+    transform: rotate(120deg);
+  }
+  b {
+    font-size: 1.2rem;
+    font-weight: 500;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+  }
+  small,
+  [data-get] {
+    color: #c3b7ab;
+    font-size: 0.95rem;
+  }
+  .rows-box .btn {
+    margin-top: auto;
+  }
+  .hint {
+    margin-top: 28px;
+    text-align: center;
+    color: #b3a598;
+  }
+  @media (min-width: 860px) {
+    .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+    .prints :global(.stack) {
+      height: 300px;
+      scale: 1.25;
+    }
+  }
+</style>

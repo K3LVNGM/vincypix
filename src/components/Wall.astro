@@ -27,10 +27,10 @@ const few = items.reduce((n, p) => n + p.w / p.h, 0) < 3.2;
 const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as const;
 ---
 
-<div class="wall-block">
+<div class="panel wall-block">
   {
     filters && (
-      <div class="filters wrap" role="group" aria-label={d.nav.portfolio}>
+      <div class="filters" role="group" aria-label={d.nav.portfolio}>
         {cats.map((c) => (
           <button type="button" data-filter={c} aria-pressed={c === 'all' ? 'true' : 'false'}>
             {d.portfolio.filters[c]}
@@ -56,7 +56,7 @@ const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as c
       ))
     }
   </div>
-  {items.some((p) => !p.place) && <p class="wrap small mute note">{d.common.placeholderNote}</p>}
+  {items.some((p) => !p.place) && <p class="small mute note">{d.common.placeholderNote}</p>}
 </div>
 
 <script>
@@ -99,26 +99,27 @@ const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as c
 <style>
   .filters {
     display: flex;
-    gap: 4px 22px;
     flex-wrap: wrap;
-    padding-block: 14px;
+    gap: 8px;
+    margin-bottom: var(--gutter);
   }
   .filters button {
-    min-height: 44px;
-    padding: 0;
+    flex: 1 1 auto;
+    min-height: 48px;
+    padding: 0 18px;
     border: 0;
-    background: none;
-    font-weight: 600;
+    border-radius: 10px;
+    background: var(--grey);
+    font-weight: 500;
     color: var(--mute);
   }
   .filters button[aria-pressed='true'] {
-    color: var(--ink);
-    box-shadow: inset 0 -3px var(--press);
+    background: var(--press);
+    color: var(--white);
   }
   .few {
     --row: clamp(220px, 40vw, 600px);
     justify-content: center;
-    background: var(--grey);
   }
   .few::after {
     content: none;
@@ -132,6 +133,6 @@ const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as c
     }
   }
   .note {
-    padding-block: 14px;
+    padding-top: var(--gutter);
   }
 </style>

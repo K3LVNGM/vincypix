@@ -1,5 +1,6 @@
 ---
 /* Client reviews from src/data/reviews.ts. Samples carry a label. Shows nothing while the list is empty. */
+import Head from './Head.astro';
 import { reviews } from '../data/reviews';
 import { t, type Lang } from '../i18n';
 
@@ -12,10 +13,9 @@ const d = t(lang);
 
 {
   reviews.length > 0 && (
-    <section class="wrap section">
-      <h2>{d.home.reviewsTitle}</h2>
-      {reviews.some((r) => r.sample) && <p class="note mute">{d.home.reviewsNote}</p>}
-      <ul>
+    <section class="panel">
+      <Head label={d.home.reviewsLabel} title={d.home.reviewsTitle} text={reviews.some((r) => r.sample) ? d.home.reviewsNote : undefined} />
+      <ul class="rise">
         {reviews.map((r) => (
           <li>
             {r.sample && <p class="tag">{d.common.sampleReview}</p>}
@@ -31,36 +31,35 @@ const d = t(lang);
 }
 
 <style>
-  .note {
-    margin-top: 14px;
-  }
-  .tag {
-    justify-self: start;
-    padding: 3px 10px;
-    border-radius: 3px;
-    background: var(--soft);
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
   ul {
     display: grid;
-    gap: 40px clamp(28px, 4vw, 64px);
-    margin-top: clamp(24px, 3vw, 44px);
+    gap: var(--gutter);
   }
   li {
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     gap: 18px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
+    min-height: 260px;
+    padding: 18px;
+    border-radius: var(--round-s);
+    background: var(--grey);
   }
   blockquote {
-    font-size: var(--h3);
-    line-height: 1.4;
+    margin-block: auto 0;
+    font-size: clamp(1.3rem, 1.7vw, 1.6rem);
+    font-stretch: 110%;
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+  }
+  b {
+    font-weight: 600;
   }
   @media (min-width: 860px) {
     ul {
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    li {
+      min-height: 320px;
     }
   }
 </style>

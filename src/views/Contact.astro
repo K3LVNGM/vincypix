@@ -14,7 +14,8 @@ const c = d.contact;
 
 <BaseLayout lang={lang} title={d.nav.contact} description={c.lead}>
   <div class="page">
-    <div class="info">
+    <div class="panel dark info">
+      <p class="eyebrow">{d.nav.contact}</p>
       <h1>{c.title}</h1>
       <p class="lead">{site.whatsapp ? c.leadDirect : c.lead}</p>
       {site.whatsapp && <p><a href={waLink()} target="_blank" rel="noopener" class="btn">{d.common.whatsapp}</a></p>}
@@ -25,33 +26,43 @@ const c = d.contact;
         <li>{site.hours[lang]}</li>
       </ul>
     </div>
-    <div class="form"><EnquiryForm lang={lang} /></div>
+    <div class="panel form"><EnquiryForm lang={lang} /></div>
   </div>
 </BaseLayout>
 
 <style>
   .page {
     display: grid;
+    gap: var(--gutter);
   }
   .info {
     display: grid;
     align-content: start;
-    gap: 24px;
-    padding: clamp(28px, 5vw, 72px) var(--pad);
-    background: var(--soft);
+    gap: 16px;
+    padding: clamp(108px, 9vw, 140px) clamp(18px, 2.6vw, 40px) clamp(28px, 3vw, 44px);
   }
-  h1 {
-    font-size: clamp(2.6rem, 4.8vw, 5rem);
+  .lead,
+  .info ul {
+    color: #c3b7ab;
+  }
+  .info ul {
+    margin-top: 12px;
   }
   .info li {
     padding-block: 4px;
   }
   .form {
-    padding: clamp(32px, 5vw, 72px) var(--pad);
+    padding: clamp(18px, 2.6vw, 40px);
   }
   @media (min-width: 900px) {
     .page {
       grid-template-columns: 2fr 3fr;
+    }
+    .info {
+      align-content: end;
+    }
+    .form {
+      padding-top: 100px;
     }
   }
 </style>

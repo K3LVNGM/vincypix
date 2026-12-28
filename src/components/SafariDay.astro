@@ -1,9 +1,11 @@
 ---
 /*
-  One safari day, from first light to dusk. The page takes on the light of each hour
-  while the photograph stays in place and the sun crosses the horizon line.
+  One safari day in a window: five photographs, first light to dusk, with a bar for each hour.
+  It plays by itself while it is on screen, and stops as soon as somebody picks an hour.
+  Without JavaScript the first hour shows.
 */
 import { Image } from 'astro:assets';
+import Head from './Head.astro';
 import { img } from '../data/photos';
 import { t, href, type Lang } from '../i18n';
 
@@ -17,206 +19,235 @@ const h = d.home;
 const shots = ['herd.webp', 'dust.webp', 'listening.webp', 'census.webp', 'lion-gaze.webp'];
 ---
 
-<section class="day" data-hour="0" aria-labelledby="dayTitle">
-  <div class="wrap top">
-    <h2 id="dayTitle">{h.safariTitle}</h2>
-    <p class="lead">{h.safariText}</p>
-  </div>
-  <div class="track">
-    <div class="stage" aria-hidden="true">
-      <div class="shots">
-        {shots.map((f, i) => <Image src={img(f)} alt="" widths={[600, 1000, 1600]} sizes="(min-width: 860px) 64vw, 100vw" class:list={{ on: i === 0 }} />)}
-      </div>
-      <svg viewBox="0 0 400 56" preserveAspectRatio="none"><path d="M0 52 Q200 -40 400 52"></path></svg>
-      <i class="sun"></i>
+<section class="panel dark day">
+  <Head label={h.safariLabel} title={h.safariTitle} text={h.safariText}>
+    <a href={href('/safari', lang)} class="btn">{d.common.seePackages}</a>
+  </Head>
+  <div class="window">
+    <div class="bar">
+      <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+      <button type="button" data-play data-pause-text={h.slider.pause} data-play-text={h.slider.play} hidden>{h.slider.pause}</button>
     </div>
-    <ol>
+    <div class="view">
       {
         h.day.map((x, i) => (
-          <li>
-            <h3>{x.t}</h3>
-            <p>{x.d}</p>
-            {i === h.day.length - 1 && (
-              <a href={href('/safari', lang)} class="btn">
-                {d.common.seePackages}
-              </a>
-            )}
-          </li>
+          <div class:list={['hour', { on: i === 0 }]}>
+            <Image src={img(shots[i])} alt="" widths={[600, 1000, 1600]} sizes="(min-width: 1100px) 960px, (min-width: 760px) 90vw, 60vw" />
+            <div class="note">
+              <h3>{x.t}</h3>
+              <p>{x.d}</p>
+            </div>
+          </div>
         ))
       }
-    </ol>
+    </div>
+  </div>
+  <div class="tabs" hidden>
+    {h.day.map((x, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}><span>{x.t}</span></button>)}
   </div>
 </section>
 
 <script>
   const day = document.querySelector<HTMLElement>('.day')!;
-  const steps = [...day.querySelectorAll<HTMLElement>('li')];
-  const shots = day.querySelectorAll<HTMLElement>('.shots img');
-  const stage = day.querySelector<HTMLElement>('.stage')!;
+  const hours = [...day.querySelectorAll<HTMLElement>('.hour')];
+  const tabs = [...day.querySelectorAll<HTMLButtonElement>('.tabs button')];
+  const playBtn = day.querySelector<HTMLButtonElement>('[data-play]')!;
+  const STAY = 6500; // time on each hour, in milliseconds
   let hour = 0;
-  let queued = false;
+  let spent = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false;
+  let frame = 0;
+  let previous = 0;
 
-  const update = () => {
-    queued = false;
-    const box = day.getBoundingClientRect();
-    if (box.bottom < 0 || box.top > innerHeight) return;
-    // The line the reader's eye is on: mid-screen, or the middle of the space under the pinned photo on a phone.
-    const wide = innerWidth >= 860;
-    const under = stage.getBoundingClientRect().bottom;
-    const line = wide ? innerHeight * 0.55 : (under + innerHeight) / 2;
-    const mids = steps.map((s) => s.getBoundingClientRect()).map((r) => r.top + r.height / 2);
-    const p = Math.min(1, Math.max(0, (line - mids[0]) / (mids[mids.length - 1] - mids[0])));
-    day.style.setProperty('--x', String(p));
-    day.style.setProperty('--y', String(4 * p * (1 - p)));
-    const now = Math.round(p * (steps.length - 1));
-    if (now === hour) return;
-    hour = now;
-    day.dataset.hour = String(hour);
-    shots.forEach((s, i) => s.classList.toggle('on', i === hour));
+  const show = (i: number) => {
+    hour = i;
+    spent = 0;
+    hours.forEach((x, n) => x.classList.toggle('on', n === i));
+    tabs.forEach((x, n) => {
+      x.setAttribute('aria-pressed', String(n === i));
+      x.style.setProperty('--full', n === i && !playing ? '1' : '0');
+    });
   };
-  const queue = () => {
-    if (!queued) {
-      queued = true;
-      requestAnimationFrame(update);
+  const tick = (now: number) => {
+    spent += Math.min(100, now - previous);
+    previous = now;
+    if (spent >= STAY) show((hour + 1) % hours.length);
+    tabs[hour].style.setProperty('--full', (spent / STAY).toFixed(3));
+    frame = visible && playing ? requestAnimationFrame(tick) : 0;
+  };
+  const run = () => {
+    playBtn.textContent = playing ? playBtn.dataset.pauseText! : playBtn.dataset.playText!;
+    if (!frame && visible && playing) {
+      previous = performance.now();
+      frame = requestAnimationFrame(tick);
     }
   };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  update();
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    run();
+  });
+  tabs.forEach((x, i) =>
+    x.addEventListener('click', () => {
+      playing = false;
+      show(i);
+      run();
+    }),
+  );
+  playBtn.hidden = false;
+  day.querySelector<HTMLElement>('.tabs')!.hidden = false;
+  show(0);
+  new IntersectionObserver(
+    ([e]) => {
+      visible = e.isIntersecting;
+      run();
+    },
+    { threshold: 0.35 },
+  ).observe(day.querySelector('.window')!);
 </script>
 
 <style>
-  .day {
-    --x: 0;
-    --y: 0;
-    --sky: var(--dawn);
-    --text: var(--ink);
-    --sun: #e2674a;
-    background: var(--sky);
-    color: var(--text);
-    transition:
-      background-color 0.9s ease,
-      color 0.45s ease;
+  .day :global(.head .btn) {
+    margin-top: 8px;
   }
-  .day[data-hour='1'] {
-    --sky: #f3e9d8;
-    --sun: #e5912b;
+  .window,
+  .tabs {
+    width: min(960px, 100%);
+    margin-inline: auto;
   }
-  .day[data-hour='2'] {
-    --sky: #f4f3ea;
-    --sun: #d9a400;
+  .window {
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: var(--round);
+    background: #231b16;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
   }
-  .day[data-hour='3'] {
-    --sky: #efb869;
-    --sun: #b8380f;
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 46px;
+    padding-left: 16px;
   }
-  .day[data-hour='4'] {
-    --sky: #11181c;
-    --text: var(--white);
-    --sun: #e8743c;
+  .bar i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #54483f;
   }
-  .top {
+  .bar button {
+    min-height: 46px;
+    margin-left: auto;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: #c3b7ab;
+    font: 400 0.8rem var(--mono);
+  }
+  .bar button:hover {
+    color: var(--white);
+  }
+  .bar button:focus-visible {
+    outline-offset: -5px;
+  }
+  .view {
     display: grid;
-    gap: 20px;
-    padding-block: clamp(56px, 8vw, 120px) clamp(28px, 4vw, 56px);
   }
-  .stage {
-    position: sticky;
-    top: 68px;
-    z-index: 1;
-    padding-bottom: 14px;
-    background: var(--sky);
-    transition: background-color 0.9s ease;
-  }
-  .shots {
-    display: grid;
-  }
-  .shots :global(img) {
+  .hour {
     grid-area: 1 / 1;
+    display: grid;
+    align-content: start;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.6s ease,
+      visibility 0s 0.6s;
+  }
+  .hour.on {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      opacity 0.6s ease,
+      visibility 0s;
+  }
+  .hour :global(img) {
     width: 100%;
     aspect-ratio: 2528 / 1696;
-    opacity: 0;
-    transition: opacity 0.8s ease;
+    object-fit: cover;
   }
-  .shots :global(img.on) {
-    opacity: 1;
-  }
-  svg {
-    display: block;
-    width: 100%;
-    height: 56px;
-    margin-top: 16px;
-    overflow: visible;
-  }
-  path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-    opacity: 0.45;
-  }
-  /* The arc runs from 4px above the foot of the drawing to 6px below its top. */
-  .sun {
-    position: absolute;
-    left: calc(var(--x) * 100%);
-    bottom: calc(18px + var(--y) * 46px);
-    width: 22px;
-    height: 22px;
-    margin: 0 0 -11px;
-    translate: calc(var(--x) * -100%) 0;
-    border-radius: 50%;
-    background: var(--sun);
-    transition: background-color 0.9s ease;
-  }
-  li {
+  .note {
     display: grid;
-    align-content: center;
-    justify-items: start;
-    gap: 14px;
-    min-height: 44svh;
-    padding: 24px var(--pad);
+    gap: 6px;
+    padding: 18px 16px 22px;
+    line-height: 1.45;
   }
-  li:last-child {
-    min-height: 56svh;
+  .note p {
+    color: #d8cec4;
   }
-  li h3 {
-    font-size: var(--h2);
-    line-height: 1.04;
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
   }
-  li p {
-    max-width: 27em;
-    font-size: clamp(1.1rem, 1.35vw, 1.25rem);
-    line-height: 1.5;
+  .tabs[hidden] {
+    display: none;
   }
-  .btn {
-    margin-top: 10px;
+  .tabs button {
+    --full: 0;
+    position: relative;
+    min-height: 44px;
+    padding: 12px 0 8px;
+    border: 0;
+    background: none;
+    color: #b3a598;
+    text-align: left;
+    line-height: 1.3;
   }
-  .day[data-hour='4'] .btn {
-    background: var(--white);
-    color: var(--ink);
+  .tabs button::before,
+  .tabs button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgb(255 255 255 / 0.18);
   }
-  @media (min-width: 860px) {
-    .top {
-      grid-template-columns: 9fr 5fr;
-      align-items: end;
-      gap: 40px clamp(28px, 4vw, 64px);
+  .tabs button::after {
+    background: var(--soft);
+    transform: scaleX(var(--full));
+    transform-origin: 0 0;
+  }
+  .tabs button[aria-pressed='true'],
+  .tabs button:hover {
+    color: var(--white);
+  }
+  @media (max-width: 759px) {
+    .day :global(.head .btn) {
+      width: 100%;
     }
-    .track {
-      display: grid;
-      grid-template-columns: 9fr 5fr;
-      align-items: start;
-      padding-bottom: 8vh;
+    /* The hour is named under the photo, so the bars stand alone. */
+    .tabs span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
-    .stage {
-      top: max(68px, calc(50svh + 34px - 24vw));
-      padding-bottom: 14px;
+  }
+  @media (min-width: 760px) {
+    .hour {
+      position: relative;
     }
-    li {
-      min-height: 78svh;
-      padding-inline: clamp(28px, 4vw, 64px) var(--pad);
-    }
-    li:last-child {
-      min-height: 78svh;
+    .note {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      width: min(400px, 60%);
+      padding: 16px 18px 18px;
+      border-radius: var(--round-s);
+      background: #2f2620;
     }
   }
 </style>

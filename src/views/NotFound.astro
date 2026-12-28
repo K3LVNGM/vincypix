@@ -11,7 +11,7 @@ const d = t(lang);
 ---
 
 <BaseLayout lang={lang} title={d.notFound.title}>
-  <PageHero title={d.notFound.title} lead={d.notFound.text} photo="listening.webp">
-    <p><a href={href('/', lang)} class="btn">{d.notFound.back}</a></p>
+  <PageHero label="404" title={d.notFound.title} lead={d.notFound.text} photos={['herd.webp', 'elephant-portrait.jpg', 'listening.webp', 'lion-gaze.webp', 'dust.webp']}>
+    <a href={href('/', lang)} class="btn">{d.notFound.back}</a>
   </PageHero>
 </BaseLayout>

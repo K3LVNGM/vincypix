@@ -17,110 +17,215 @@ const links = [
   ['/studio', d.nav.studio],
   ['/packages', d.nav.packages],
   ['/about', d.nav.about],
+  ['/contact', d.nav.contact],
 ] as const;
 ---
 
-<header class="wrap">
-  <a href={href('/', lang)} class="mark">VincyPix</a>
-  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" data-open={d.nav.menu} data-close={d.nav.close}>{d.nav.menu}</button>
+<header>
+  <a href={href('/', lang)} class="tile mark" aria-label="VincyPix">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--soft)" d="M0 0h19v19H0z"></path><path fill="var(--press)" d="M21 0h11v19H21zM0 21h11v11H0z"></path><path fill="var(--ink)" d="M13 21h19v11H13z"></path></svg>
+  </a>
+  <button id="menuBtn" class="tile" type="button" aria-expanded="false" aria-controls="menu" data-open={d.nav.menu} data-close={d.nav.close}>
+    <i aria-hidden="true"></i><span>{d.nav.menu}</span>
+  </button>
   <nav id="menu" aria-label={d.nav.menu}>
     <ul>
       {links.map(([p, label]) => <li><a href={href(p, lang)} aria-current={p === path ? 'page' : undefined}>{label}</a></li>)}
-      <li><a href={href(path, other)} hreflang={other} lang={other}>{d.nav.language}</a></li>
     </ul>
-    <a href={href('/contact', lang)} class="btn">{d.nav.book}</a>
   </nav>
+  <a href={href('/contact', lang)} class="tile book">{d.nav.book}</a>
+  <a href={href(path, other)} class="tile lang" hreflang={other} lang={other} aria-label={d.nav.language}>
+    <span class="long">{d.nav.language}</span><span class="short">{other.toUpperCase()}</span>
+  </a>
 </header>
 
 <script>
+  const header = document.querySelector('header')!;
   const btn = document.getElementById('menuBtn') as HTMLButtonElement;
+  const word = btn.querySelector('span')!;
+  const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
   const set = (open: boolean) => {
     btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = (open ? btn.dataset.close : btn.dataset.open)!;
-    document.body.style.overflow = open ? 'hidden' : '';
+    word.textContent = (open ? btn.dataset.close : btn.dataset.open)!;
   };
-  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  btn.addEventListener('click', () => set(!isOpen()));
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+    if (e.key === 'Escape' && isOpen()) {
       set(false);
       btn.focus();
     }
   });
-  matchMedia('(min-width: 1120px)').addEventListener('change', () => set(false));
+  // A tap anywhere else, or tabbing past the menu, puts it away.
+  addEventListener('pointerdown', (e) => {
+    if (isOpen() && !header.contains(e.target as Node)) set(false);
+  });
+  header.addEventListener('focusout', (e) => {
+    const next = (e as FocusEvent).relatedTarget as Node | null;
+    if (isOpen() && next && !header.contains(next)) set(false);
+  });
 </script>
 
 <style>
   header {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    inset: calc(var(--gutter) * 2) calc(var(--gutter) * 2) auto;
     z-index: 20;
     display: flex;
+    gap: 6px;
+    pointer-events: none;
+  }
+  header > * {
+    pointer-events: auto;
+  }
+  .tile {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    min-height: 68px;
-    background: var(--white);
+    justify-content: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--round-s);
+    font-weight: 600;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-decoration: none;
+    /* Keeps the tiles apart from a white panel passing underneath. */
+    box-shadow: 0 0 0 1px rgb(43 33 27 / 0.06), 0 8px 24px -6px rgb(43 33 27 / 0.28);
+    transition: background-color 0.2s ease;
   }
   .mark {
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.045em;
-    text-decoration: none;
+    width: 52px;
+    padding: 0;
+    background: var(--white);
+  }
+  .mark svg {
+    width: 28px;
   }
   #menuBtn {
-    min-height: 44px;
-    padding: 0 0 0 20px;
-    border: 0;
-    background: none;
-    font-weight: 600;
+    background: #3a3029;
+    color: var(--white);
   }
-  nav a:not(.btn) {
+  #menuBtn:hover {
+    background: #4a3e35;
+  }
+  /* Two lines that cross when the menu is open. */
+  #menuBtn i {
+    position: relative;
+    width: 14px;
+    height: 8px;
+  }
+  #menuBtn i::before,
+  #menuBtn i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.25s ease;
+  }
+  #menuBtn i::before {
+    top: 1px;
+  }
+  #menuBtn i::after {
+    bottom: 1px;
+  }
+  #menuBtn[aria-expanded='true'] i::before {
+    transform: translateY(2.25px) rotate(45deg);
+  }
+  #menuBtn[aria-expanded='true'] i::after {
+    transform: translateY(-2.25px) rotate(-45deg);
+  }
+  .book {
+    margin-left: auto;
+    background: var(--press);
+    color: var(--white);
+  }
+  .book:hover {
+    background: #83593f;
+  }
+  .lang {
+    background: var(--white);
+  }
+  .lang:hover {
+    background: var(--soft);
+  }
+  .tile:focus-visible {
+    outline-color: var(--soft);
+    box-shadow: 0 0 0 7px var(--ink);
+  }
+  .short {
+    display: none;
+  }
+  nav {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    display: none;
+    width: min(440px, 100%);
+    max-height: calc(100svh - 100px);
+    padding: 12px;
+    border-radius: var(--round);
+    background: #3a3029;
+    color: var(--white);
+    overflow-y: auto;
+  }
+  #menuBtn[aria-expanded='true'] + nav {
+    display: block;
+  }
+  nav a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 1.55rem;
+    font-weight: 500;
+    font-stretch: 114%;
+    letter-spacing: -0.045em;
+    line-height: 1.25;
     text-decoration: none;
   }
-  nav a:not(.btn):hover,
+  nav a:hover,
   nav a[aria-current] {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-decoration-color: var(--press);
+    background: #4f4238;
   }
-  @media (max-width: 1119px) {
-    nav {
-      position: fixed;
-      inset: 68px 0 0;
-      display: none;
-      padding: 12px var(--pad) 32px;
-      background: var(--white);
-      overflow-y: auto;
+  nav a:focus-visible {
+    outline-color: var(--soft);
+    outline-offset: -3px;
+  }
+  @media (max-width: 759px) {
+    .tile {
+      height: 48px;
+      padding: 0 14px;
     }
+    .mark,
+    #menuBtn,
+    .lang {
+      width: 48px;
+      padding: 0;
+    }
+    #menuBtn span,
+    .long {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .short {
+      display: block;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
     #menuBtn[aria-expanded='true'] + nav {
-      display: block;
-    }
-    nav li a {
-      display: block;
-      padding-block: 9px;
-      font-size: 1.75rem;
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.2;
-    }
-    nav .btn {
-      width: 100%;
-      margin-top: 20px;
+      animation: drop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
   }
-  @media (min-width: 1120px) {
-    #menuBtn {
-      display: none;
-    }
-    nav,
-    nav ul {
-      display: flex;
-      align-items: center;
-      gap: clamp(14px, 1.6vw, 26px);
-      font-size: 0.97rem;
-    }
-    nav .btn {
-      min-height: 42px;
-      padding: 0 18px;
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
     }
   }
 </style>

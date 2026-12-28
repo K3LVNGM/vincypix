@@ -1,4 +1,8 @@
 ---
+/*
+  Home page opening: Vincy in front of his own name, with prints floating behind him.
+  Drag anywhere on the panel to push the prints around. They glide in, then rest until touched.
+*/
 import { Image } from 'astro:assets';
 import { img, vincy } from '../data/photos';
 import { site } from '../data/site';
@@ -9,44 +13,195 @@ interface Props {
 }
 const { lang } = Astro.props;
 const d = t(lang);
-const me = img(vincy.cutout);
+// Photo, left and top (percent of the floating sheet), width (percent of 1000px), how close it feels,
+// and how strongly it shows: photos on white are held back so that text over them stays readable.
+const prints = [
+  ['gown-ivory.webp', 3, 9, 13, 1, 0.36],
+  ['lion-gaze.webp', 19, 40, 16, 0.7, 0.75],
+  ['night-cafe.webp', 34, 2, 11, 0.85, 0.65],
+  ['corp-profile.webp', 6, 66, 12, 0.8, 0.5],
+  ['elephant-portrait.jpg', 47, 26, 12, 0.6, 0.55],
+  ['night-umbrella.webp', 61, 6, 13, 1, 0.55],
+  ['gown-sage.webp', 71, 44, 13, 0.75, 0.36],
+  ['herd.webp', 80, 14, 16, 0.65, 0.5],
+  ['night-lamp.webp', 88, 62, 12, 1, 0.65],
+  ['gown-champagne.webp', 31, 74, 12, 0.95, 0.36],
+  ['corp-back.webp', 57, 72, 12, 0.7, 0.4],
+] as const;
 ---
 
-<div class="big">
+<section class="panel dark big">
+  <div class="sheet" aria-hidden="true">
+    {
+      prints.map(([f, x, y, w, near, show]) => (
+        <span style={`left:${x}%;top:${y}%;--w:${w};--show:${show}`} data-near={near}>
+          <Image src={img(f)} alt="" width={320} loading="eager" draggable="false" />
+        </span>
+      ))
+    }
+  </div>
   <div class="stage">
+    <p class="hello">{d.home.hello}</p>
     <h1>{site.photographer}</h1>
-    <Image src={me} alt={vincy.cutoutIsSample ? d.home.portraitSampleAlt : d.home.portraitAlt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 760px) 60vw, 100vw" quality={85} loading="eager" fetchpriority="high" />
+    {vincy.cutout && (
+      <Image src={img(vincy.cutout)} alt={vincy.cutoutIsSample ? d.home.portraitSampleAlt : d.home.portraitAlt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 760px) 50vw, 100vw" quality={85} loading="eager" fetchpriority="high" draggable="false" />
+    )}
   </div>
   <div class="say">
-    <div>
-      {vincy.cutoutIsSample && <p class="tag">{d.home.portraitSample}</p>}
-      <p>{d.home.heroLine}</p>
-    </div>
+    {vincy.cutout && vincy.cutoutIsSample && <p class="tag">{d.home.portraitSample}</p>}
+    <p class="line">{d.home.heroLine}</p>
     <a href={href('/contact', lang)} class="btn">{d.nav.book}</a>
   </div>
-</div>
+  <p class="hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+    {d.home.drag}
+  </p>
+</section>
+
+<script>
+  const big = document.querySelector<HTMLElement>('.big')!;
+  const sheet = big.querySelector<HTMLElement>('.sheet')!;
+  const prints = [...sheet.querySelectorAll<HTMLElement>('span')].map((el) => ({ el, near: Number(el.dataset.near), x: 0, y: 0, w: 0, h: 0 }));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let width = 1;
+  let height = 1;
+  let x = 0;
+  let y = 0;
+  let vx = calm ? 0 : -5;
+  let vy = calm ? 0 : -2;
+  let frame = 0;
+  let previous = 0;
+
+  // A print that leaves on one side comes back on the other.
+  const wrap = (v: number, size: number, room: number) => ((((v + size) % room) + room) % room) - size;
+  const draw = () =>
+    prints.forEach((p) => {
+      const nx = wrap(p.x + x * p.near, p.w, width + p.w);
+      const ny = wrap(p.y + y * p.near, p.h, height + p.h);
+      p.el.style.transform = `translate3d(${(nx - p.x).toFixed(1)}px,${(ny - p.y).toFixed(1)}px,0)`;
+    });
+  const tick = (now: number) => {
+    const dt = Math.min(48, now - previous) / 16.67;
+    previous = now;
+    if (!dragging) {
+      x += vx * dt;
+      y += vy * dt;
+      vx *= Math.pow(0.975, dt);
+      vy *= Math.pow(0.975, dt);
+    }
+    draw();
+    frame = dragging || Math.hypot(vx, vy) > 0.04 ? requestAnimationFrame(tick) : 0;
+  };
+  const wake = () => {
+    if (frame) return;
+    previous = performance.now();
+    frame = requestAnimationFrame(tick);
+  };
+  const measure = () => {
+    width = sheet.offsetWidth;
+    height = sheet.offsetHeight;
+    prints.forEach((p) => Object.assign(p, { x: p.el.offsetLeft, y: p.el.offsetTop, w: p.el.offsetWidth, h: p.el.offsetHeight }));
+    draw();
+  };
+
+  let down = false;
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let lastT = 0;
+  big.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || (e.target as Element).closest('a')) return;
+    down = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    lastT = performance.now();
+  });
+  big.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    if (!dragging) {
+      if (Math.hypot(dx, dy) < 6) return;
+      dragging = true;
+      big.setPointerCapture(e.pointerId);
+    }
+    const now = performance.now();
+    const pace = 16.67 / Math.max(8, now - lastT);
+    x += dx;
+    y += dy;
+    vx = Math.max(-30, Math.min(30, dx * pace));
+    vy = Math.max(-30, Math.min(30, dy * pace));
+    lastX = e.clientX;
+    lastY = e.clientY;
+    lastT = now;
+    wake();
+  });
+  const release = () => {
+    if (dragging && (calm || performance.now() - lastT > 80)) vx = vy = 0;
+    down = dragging = false;
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+
+  measure();
+  new ResizeObserver(measure).observe(sheet);
+  if (!calm) wake();
+</script>
 
 <style>
-  /* The name stands behind Vincy, so nothing is printed over the photograph. */
   .big {
-    --name: min(34.5vw, 26svh);
+    --name: min(32vw, 25svh);
+    position: relative;
     display: grid;
-    grid-template-rows: 1fr auto;
-    height: clamp(480px, calc(100svh - 68px), 860px);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    height: clamp(520px, calc(100svh - var(--gutter) * 2), 860px);
+    padding: 0;
+    overflow: hidden;
+    cursor: grab;
+    /* Up and down still scrolls the page on a phone. */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .big:active {
+    cursor: grabbing;
+  }
+  .sheet {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: max(100%, 1000px);
+    height: 100%;
+    translate: -50% 0;
+  }
+  .sheet span {
+    position: absolute;
+    width: calc(var(--w) * 8px);
+    border-radius: 10px;
+    overflow: hidden;
+    opacity: var(--show);
+    will-change: transform;
   }
   .stage {
     position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
     min-height: 0;
-    overflow: hidden;
-    background: var(--soft);
+    padding-top: 78px;
+    pointer-events: none;
+  }
+  .hello {
+    font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
   }
   h1 {
-    padding-top: calc(var(--name) * 0.14);
+    margin-top: calc(var(--name) * -0.06);
     font-size: var(--name);
-    line-height: 1;
-    letter-spacing: -0.05em;
-    text-align: center;
-    color: var(--press);
+    font-stretch: 125%;
+    letter-spacing: -0.06em;
+    color: var(--soft);
   }
   /* His head covers only the foot of the letters, so the name still reads. */
   .stage :global(img) {
@@ -55,57 +210,75 @@ const me = img(vincy.cutout);
     bottom: 0;
     width: 106%;
     max-width: none;
-    height: calc(100% - var(--name) * 0.92);
+    height: calc(100% - 100px - var(--name) * 0.76);
     object-fit: contain;
     object-position: 50% 100%;
     transform: translateX(-50%);
   }
   .say {
+    position: relative;
     display: grid;
-    gap: 14px;
-    padding: 16px var(--pad) 20px;
+    gap: 12px;
+    padding: 14px var(--gutter) var(--gutter);
+    background: var(--dark);
   }
-  .say p {
-    font-size: 1.0625rem;
-    line-height: 1.45;
+  .line {
+    padding-inline: 4px;
+    line-height: 1.4;
   }
-  .say .tag {
-    width: fit-content;
-    margin-bottom: 8px;
-    padding: 2px 8px;
-    background: var(--ink);
-    color: var(--white);
-    font-size: 0.85rem;
-    font-weight: 600;
+  .hint {
+    display: none;
   }
   @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
     .big {
-      --name: min(29vw, 50svh, 450px);
-      position: relative;
+      --name: min(25vw, 48svh, 420px);
       display: block;
-      height: clamp(520px, calc(100svh - 68px), 940px);
+      height: clamp(540px, calc(100svh - var(--gutter) * 2), 940px);
+    }
+    .sheet span {
+      width: calc(var(--w) * 10px);
     }
     .stage {
       height: 100%;
-    }
-    h1 {
-      padding-top: 0;
+      padding-top: 40px;
     }
     .stage :global(img) {
       width: 100%;
-      height: calc(100% - var(--name) * 0.52);
+      height: calc(100% - 60px - var(--name) * 0.62);
     }
     .say {
       position: absolute;
       inset: auto 0 0;
-      grid-template-columns: minmax(0, 17em) auto;
+      grid-template-columns: minmax(0, 20em) auto;
       justify-content: space-between;
       align-items: end;
-      padding-bottom: 44px;
-      font-size: 1.2rem;
+      padding: 90px calc(var(--gutter) * 1.5) calc(var(--gutter) * 1.5);
+      background: linear-gradient(transparent, rgb(26 20 16 / 0.8));
+      pointer-events: none;
     }
-    .say p:not(.tag) {
-      font-size: inherit;
+    .say .btn {
+      pointer-events: auto;
+    }
+    .tag {
+      grid-column: 1;
+    }
+    .line {
+      grid-column: 1;
+      padding: 0;
+      font-size: 1.15rem;
+    }
+    .say .btn {
+      grid-area: 1 / 2 / span 2;
+    }
+    .hint {
+      position: absolute;
+      right: calc(var(--gutter) * 1.5);
+      bottom: calc(var(--gutter) * 1.5 + 76px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #c3b7ab;
+      pointer-events: none;
     }
   }
 </style>

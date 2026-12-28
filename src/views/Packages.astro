@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PackageCards from '../components/PackageCards.astro';
-import CTA from '../components/CTA.astro';
+import PageHero from '../components/PageHero.astro';
 import { t, type Lang } from '../i18n';
 import { packages, type ServiceKey } from '../data/packages';
 
@@ -29,39 +29,28 @@ const schema = {
 ---
 
 <BaseLayout lang={lang} title={d.nav.packages} description={d.packagesPage.lead} schema={schema}>
-  <div class="wrap top">
-    <h1>{d.packagesPage.title}</h1>
-    <p class="lead">{d.packagesPage.lead}</p>
+  <PageHero label={d.nav.packages} title={d.packagesPage.title} lead={d.packagesPage.lead} photos={[]}>
     <nav aria-label={d.nav.packages}>
-      {order.map((s) => <a href={`#${s}`}>{d.services[s].title}</a>)}
+      {order.map((s) => <a href={`#${s}`} class="btn quiet">{d.services[s].title}</a>)}
     </nav>
-  </div>
-  {
-    order.map((s) => (
-      <section id={s} class="wrap block">
-        <PackageCards lang={lang} service={s} title={d.services[s].title} />
-      </section>
-    ))
-  }
-  <CTA lang={lang} />
+  </PageHero>
+  {order.map((s) => <PackageCards lang={lang} service={s} title={d.services[s].title} id={s} plain />)}
 </BaseLayout>
 
 <style>
-  .top {
-    display: grid;
-    gap: 22px;
-    padding-block: clamp(28px, 5vw, 72px) clamp(40px, 5vw, 72px);
-  }
   nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 22px;
-    font-weight: 600;
+    justify-content: center;
+    gap: 8px;
   }
-  nav a {
-    padding-block: 8px;
-  }
-  .block {
-    padding-bottom: clamp(56px, 7vw, 104px);
+  @media (max-width: 759px) {
+    nav {
+      width: 100%;
+    }
+    nav .btn {
+      flex: 1 1 auto;
+      width: auto;
+    }
   }
 </style>

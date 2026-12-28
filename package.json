@@ -13,7 +13,8 @@
     "check": "astro check && tsc -p worker --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@fontsource-variable/mona-sans": "^6.0.1",
     "astro": "^7.4.14",
     "photoswipe": "^5.4.4"
   },
@@ -21,7 +22,6 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.7",
     "@cloudflare/workers-types": "^5.20261203.1",
-    "@fontsource/young-serif": "^6.0.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "wrangler": "^4.171.0"

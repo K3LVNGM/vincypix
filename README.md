@@ -29,9 +29,11 @@ The table above is the whole content of the site. What is still missing stays hi
 - **Contacts:** an empty phone, WhatsApp, email or social link in `site.ts` is not shown anywhere.
 - **Photos:** the current ones are sample images from MotionSites and are labelled as samples. To add a real photo, drop the
   file in `src/assets/photos/`, list it in `photos.ts` and give it a `place`; its "sample" label then disappears.
-  File names are also used in `src/views/*` and in `src/components/SafariDay.astro` (five landscape photos, one per hour).
+  File names are also used in `src/views/*`, in `src/components/SafariDay.astro` (five landscape photos, one per hour)
+  and in `src/components/BigName.astro` (the prints floating behind the name).
   The slider on the home page uses the `slides` list in `src/views/Home.astro`.
-- **Page colours:** the colour beside the opening photo of a page is read from the photo itself (`src/data/tone.ts`).
+- **Look:** every page is a stack of rounded panels (`.panel`, `.panel.dark`, `.panel.accent` in `src/styles/global.css`).
+  The colours are the variables at the top of that file.
 
 ## Run locally
 

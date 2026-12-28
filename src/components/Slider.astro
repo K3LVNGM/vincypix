@@ -5,6 +5,7 @@
   Without JavaScript it is a plain row to swipe.
 */
 import { Image } from 'astro:assets';
+import Head from './Head.astro';
 import { img, photos } from '../data/photos';
 import { t, href, type Lang } from '../i18n';
 
@@ -22,8 +23,8 @@ const list = files.map((f) => {
 });
 ---
 
-<section class="slider" aria-labelledby="sliderTitle">
-  <h2 id="sliderTitle" class="wrap">{s.title}</h2>
+<section class="panel slider" aria-labelledby="sliderTitle">
+  <Head label={d.nav.portfolio} title={s.title} id="sliderTitle" text={list.some((p) => !p.place) ? d.common.placeholderNote : undefined} />
   <div class="belt" role="group" aria-roledescription="carousel" aria-labelledby="sliderTitle">
     {
       list.map((p) => (
@@ -33,12 +34,12 @@ const list = files.map((f) => {
       ))
     }
   </div>
-  <div class="wrap controls" hidden>
+  <div class="controls" hidden>
     <button type="button" class="btn quiet" data-move="-1">{s.previous}</button>
     <button type="button" class="btn quiet" data-play data-pause-text={s.pause} data-play-text={s.play}>{s.pause}</button>
     <button type="button" class="btn quiet" data-move="1">{s.next}</button>
   </div>
-  {list.some((p) => !p.place) && <p class="wrap small mute">{d.common.placeholderNote}</p>}
+  <a href={href('/portfolio', lang)} class="btn full">{d.common.viewPortfolio}</a>
 </section>
 
 <script>
@@ -205,8 +206,7 @@ const list = files.map((f) => {
   .slider {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding-top: clamp(56px, 8vw, 112px);
+    gap: var(--gutter);
     overflow: hidden;
   }
   .belt {
@@ -214,7 +214,6 @@ const list = files.map((f) => {
     display: flex;
     gap: 14px;
     overflow-x: auto;
-    padding-inline: var(--pad);
   }
   @media (min-width: 760px) {
     .belt {
@@ -225,7 +224,9 @@ const list = files.map((f) => {
     flex: none;
     width: var(--w);
     aspect-ratio: 4 / 5;
+    border-radius: var(--round-s);
     background: var(--grey);
+    overflow: hidden;
   }
   .belt a:focus-visible {
     outline-offset: -6px;
@@ -241,8 +242,8 @@ const list = files.map((f) => {
   .belt.curved {
     position: relative;
     display: block;
-    height: calc(var(--w) * 1.25 * 1.5);
-    padding: 0;
+    height: calc(var(--w) * 1.25 * 1.24);
+    margin-inline: calc(var(--gutter) * -1);
     overflow: visible;
     cursor: grab;
     touch-action: pan-y;
@@ -264,15 +265,9 @@ const list = files.map((f) => {
   .controls {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--gutter);
   }
   .controls .btn {
     padding-inline: 8px;
-  }
-  @media (min-width: 760px) {
-    .controls {
-      justify-content: start;
-      grid-template-columns: repeat(3, 150px);
-    }
   }
 </style>

@@ -1,61 +1,49 @@
 ---
-/* Page opening: the whole photograph, with the words on the photo's own backdrop colour. */
-import { Image } from 'astro:assets';
-import { img } from '../data/photos';
-import { tone } from '../data/tone';
+/* Page opening: a dark panel with the title in the middle and a row of prints under it. */
+import Fan from './Fan.astro';
 
 interface Props {
+  label: string;
   title: string;
   lead: string;
-  photo: string;
+  photos: string[];
 }
-const { title, lead, photo } = Astro.props;
-const src = img(photo);
-const tall = src.height > src.width;
-const { bg, dark } = await tone(photo);
+const { label, title, lead, photos } = Astro.props;
 ---
 
-<section class:list={['hero', { tall, dark }]} style={`--bg:${bg}`}>
+<section class="panel dark hero">
   <div class="words">
+    <p class="eyebrow">{label}</p>
     <h1>{title}</h1>
     <p class="lead">{lead}</p>
-    <slot />
   </div>
-  <Image src={src} alt="" widths={[600, 1000, 1600]} sizes={tall ? '(min-width: 860px) 45vw, 100vw' : '(min-width: 860px) 68vw, 100vw'} loading="eager" fetchpriority="high" />
+  {photos.length > 0 && <Fan row files={photos} />}
+  <slot />
 </section>
 
 <style>
   .hero {
     display: grid;
-    background: var(--bg);
-  }
-  .dark {
-    color: var(--white);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(36px, 4vw, 60px);
+    padding-top: clamp(112px, 10vw, 150px);
+    overflow: hidden;
   }
   .words {
     display: grid;
-    align-content: end;
-    gap: 22px;
-    padding: clamp(28px, 5vw, 64px) var(--pad);
+    justify-items: center;
+    gap: 16px;
+    text-align: center;
   }
-  .hero > :global(img) {
-    width: 100%;
+  h1 {
+    max-width: 14em;
   }
-  @media (min-width: 860px) {
-    .hero {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
-    }
-    .hero.tall {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .hero.tall > :global(img) {
-      width: auto;
-      height: calc(100svh - 68px);
-      min-height: 560px;
-      max-height: 960px;
-    }
-    .hero:not(.tall) h1 {
-      font-size: clamp(2.3rem, 3.7vw, 4.2rem);
-    }
+  .lead {
+    color: #c3b7ab;
+  }
+  .hero > :global(.fan) {
+    max-width: 100%;
+    padding-block: 14px 26px;
   }
 </style>
