@@ -15,10 +15,13 @@ const me = img(vincy.cutout);
 <div class="big">
   <div class="stage">
     <h1>{site.photographer}</h1>
-    <Image src={me} alt={d.home.portraitAlt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 760px) 60vw, 100vw" quality={85} loading="eager" fetchpriority="high" />
+    <Image src={me} alt={vincy.cutoutIsSample ? d.home.portraitSampleAlt : d.home.portraitAlt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 760px) 60vw, 100vw" quality={85} loading="eager" fetchpriority="high" />
   </div>
   <div class="say">
-    <p>{d.home.heroLine}</p>
+    <div>
+      {vincy.cutoutIsSample && <p class="tag">{d.home.portraitSample}</p>}
+      <p>{d.home.heroLine}</p>
+    </div>
     <a href={href('/contact', lang)} class="btn">{d.nav.book}</a>
   </div>
 </div>
@@ -66,6 +69,15 @@ const me = img(vincy.cutout);
     font-size: 1.0625rem;
     line-height: 1.45;
   }
+  .say .tag {
+    width: fit-content;
+    margin-bottom: 8px;
+    padding: 2px 8px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
   @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
     .big {
       --name: min(29vw, 50svh, 450px);
@@ -92,7 +104,7 @@ const me = img(vincy.cutout);
       padding-bottom: 44px;
       font-size: 1.2rem;
     }
-    .say p {
+    .say p:not(.tag) {
       font-size: inherit;
     }
   }
