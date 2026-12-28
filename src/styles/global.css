@@ -5,16 +5,18 @@
   VincyPix design rules
   1. Photographs are shown whole and nothing is printed over them. Only the slider crops, to an even 4:5.
   2. Photos sit in a "wall": rows of equal height, edge to edge.
-  3. Colour comes from the photographs. Jacaranda, from Arusha's trees, is kept for what people press.
+  3. Colour comes from the photographs. Coffee brown, from Arusha's slopes, is kept for what people press.
 */
 :root {
   --white: #fff;
-  --grey: #e8e9ec;
-  --ink: #1f1836;
-  --mute: #5f5874;
-  --jacaranda: #5a3db8;
-  --blossom: #cdbff6;
-  --line: #cfcdd8;
+  --grey: #eeebe7;
+  --ink: #2b211b;
+  --mute: #6a5d53;
+  --press: #6f4a33; /* coffee */
+  --soft: #e2d2bf; /* sand */
+  --dawn: #ecd9cd; /* first light in the safari day */
+  --edge: #8f8176; /* outlines of fields and choices */
+  --line: #d9d1c8;
   --pad: clamp(16px, 3.2vw, 48px);
   --gap: clamp(4px, 0.5vw, 8px);
   --h1: clamp(2.6rem, 6.2vw, 6rem);
@@ -99,10 +101,10 @@ button {
   display: none !important;
 }
 ::selection {
-  background: var(--blossom);
+  background: var(--soft);
 }
 :focus-visible {
-  outline: 3px solid var(--jacaranda);
+  outline: 3px solid var(--press);
   outline-offset: 3px;
 }
 
@@ -146,7 +148,7 @@ button {
   padding: 0 24px;
   border: 0;
   border-radius: 3px;
-  background: var(--jacaranda);
+  background: var(--press);
   color: var(--white);
   font-weight: 600;
   text-decoration: none;
@@ -206,7 +208,7 @@ button {
 }
 .wall a:focus-visible {
   outline-offset: -5px;
-  outline-color: var(--blossom);
+  outline-color: var(--soft);
 }
 
 .field {
@@ -229,7 +231,7 @@ button {
   width: 100%;
   min-height: 50px;
   padding: 11px 13px;
-  border: 1.5px solid #8b859d;
+  border: 1.5px solid var(--edge);
   border-radius: 3px;
   background: var(--white);
   font-size: 1rem;
@@ -238,14 +240,14 @@ button {
   resize: vertical;
 }
 .field :is(input, select, textarea):focus {
-  outline: 3px solid var(--blossom);
+  outline: 3px solid var(--soft);
   outline-offset: 0;
-  border-color: var(--jacaranda);
+  border-color: var(--press);
 }
 .notice {
   padding: 14px 16px;
   border-radius: 3px;
-  background: var(--blossom);
+  background: var(--soft);
 }
 .notice.bad {
   background: #fbe0de;
@@ -261,7 +263,7 @@ button {
 }
 
 .pswp {
-  --pswp-bg: #1f1836;
+  --pswp-bg: var(--ink);
 }
 .pswp__caption {
   position: absolute;

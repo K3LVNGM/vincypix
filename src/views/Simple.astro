@@ -15,7 +15,7 @@ interface Props {
 const { lang, service } = Astro.props;
 const d = t(lang);
 const p = d[service];
-const photo = { corporate: 'corp-back.webp', events: 'night-shared.webp', studio: 'night-lamp.webp' }[service];
+const photo = { corporate: 'corp-back.webp', events: 'night-cafe.webp', studio: 'gown-champagne.webp' }[service];
 ---
 
 <BaseLayout lang={lang} title={d.services[service].title} description={p.lead}>
