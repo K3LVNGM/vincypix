@@ -44,6 +44,8 @@ const sw: Dict = {
   home: {
     introTitle: 'Mimi ni Vincy, mpiga picha wa Arusha',
     intro: 'Napiga picha za harusi, safari, makampuni, sherehe na picha binafsi kote kaskazini mwa Tanzania.',
+    heroLine: 'Mpiga picha wa Arusha kwa harusi, safari, makampuni, sherehe na picha binafsi.',
+    portraitAlt: 'Vincy akiwa ameshika kamera yake',
     introMore:
       'Picha nzuri husubiriwa: mwanga sahihi, kicheko cha kweli, simba anayegeuza kichwa hatimaye. Ninaleta subira, ili wewe ufurahie siku yako na bado uitunze.',
     slider: { title: 'Nyuso, mwanga na pori', previous: 'Nyuma', next: 'Mbele', pause: 'Simamisha', play: 'Endesha' },

@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import { img, vincy } from '../data/photos';
+import { site } from '../data/site';
+import { t, href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const me = img(vincy.cutout);
+---
+
+<div class="big">
+  <div class="stage">
+    <h1>{site.photographer}</h1>
+    <Image src={me} alt={d.home.portraitAlt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 760px) 60vw, 100vw" quality={85} loading="eager" fetchpriority="high" />
+  </div>
+  <div class="say">
+    <p>{d.home.heroLine}</p>
+    <a href={href('/contact', lang)} class="btn">{d.nav.book}</a>
+  </div>
+</div>
+
+<style>
+  /* The name stands behind Vincy, so nothing is printed over the photograph. */
+  .big {
+    --name: min(34.5vw, 26svh);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    height: clamp(480px, calc(100svh - 68px), 860px);
+  }
+  .stage {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--soft);
+  }
+  h1 {
+    padding-top: calc(var(--name) * 0.14);
+    font-size: var(--name);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-align: center;
+    color: var(--press);
+  }
+  /* His head covers only the foot of the letters, so the name still reads. */
+  .stage :global(img) {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 106%;
+    max-width: none;
+    height: calc(100% - var(--name) * 0.92);
+    object-fit: contain;
+    object-position: 50% 100%;
+    transform: translateX(-50%);
+  }
+  .say {
+    display: grid;
+    gap: 14px;
+    padding: 16px var(--pad) 20px;
+  }
+  .say p {
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+  @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+    .big {
+      --name: min(29vw, 50svh, 450px);
+      position: relative;
+      display: block;
+      height: clamp(520px, calc(100svh - 68px), 940px);
+    }
+    .stage {
+      height: 100%;
+    }
+    h1 {
+      padding-top: 0;
+    }
+    .stage :global(img) {
+      width: 100%;
+      height: calc(100% - var(--name) * 0.52);
+    }
+    .say {
+      position: absolute;
+      inset: auto 0 0;
+      grid-template-columns: minmax(0, 17em) auto;
+      justify-content: space-between;
+      align-items: end;
+      padding-bottom: 44px;
+      font-size: 1.2rem;
+    }
+    .say p {
+      font-size: inherit;
+    }
+  }
+</style>

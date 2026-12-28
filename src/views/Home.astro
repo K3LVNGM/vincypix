@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BigName from '../components/BigName.astro';
 import Slider from '../components/Slider.astro';
 import SafariDay from '../components/SafariDay.astro';
 import Reviews from '../components/Reviews.astro';
@@ -35,13 +36,17 @@ const demo = ['gown-champagne.webp', 'night-river.webp', 'gown-sage.webp', 'nigh
 
 <BaseLayout lang={lang}>
   <section class="opening">
-    <div class="wrap hello">
-      <h1>{h.introTitle}</h1>
-      <div>
-        <p class="lead">{h.intro}</p>
-        <a href={href('/contact', lang)} class="btn">{d.nav.book}</a>
+    {vincy.cutout ? (
+      <BigName lang={lang} />
+    ) : (
+      <div class="wrap hello">
+        <h1>{h.introTitle}</h1>
+        <div>
+          <p class="lead">{h.intro}</p>
+          <a href={href('/contact', lang)} class="btn">{d.nav.book}</a>
+        </div>
       </div>
-    </div>
+    )}
     {
       rows.map((row, i) => (
         <div class="row">

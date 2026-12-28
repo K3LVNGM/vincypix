@@ -42,6 +42,8 @@ const en = {
   home: {
     introTitle: 'I’m Vincy, a photographer in Arusha',
     intro: 'I shoot weddings, safaris, companies, celebrations and portraits across northern Tanzania.',
+    heroLine: 'Photographer in Arusha for weddings, safaris, companies, celebrations and portraits.',
+    portraitAlt: 'Vincy holding his camera',
     introMore:
       'Great photographs are waited for: the right light, the honest laugh, the lion that finally turns its head. I bring patience, so you can live the day and still keep it.',
     slider: { title: 'Faces, light and the wild', previous: 'Previous', next: 'Next', pause: 'Pause', play: 'Play' },
