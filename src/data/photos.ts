@@ -49,8 +49,12 @@ export const byCat = (c: Category) => photos.filter((p) => p.cat === c);
 
 /**
  * PHOTOS OF VINCY
- * Nothing shows on the site until a file name is filled in here.
+ * portrait and atWork show nothing until a file name is filled in here.
+ *   cutout:   Vincy with the background removed (.png or .webp, trimmed to him, 1600 px or more
+ *             tall). Turns on the big name opening of the home page.
+ *   cutoutIsSample: true while the cut-out is a made-up stand-in. Shows "Sample photo, not Vincy".
+ *             Set it to false together with his real photo.
  *   portrait: opens the About page
  *   atWork:   Vincy on safari, with a couple, in the studio or editing (home page)
  */
-export const vincy: { portrait: string; atWork: string[] } = { portrait: '', atWork: [] };
+export const vincy: { cutout: string; cutoutIsSample: boolean; portrait: string; atWork: string[] } = { cutout: 'sample-photographer.webp', cutoutIsSample: true, portrait: '', atWork: [] };

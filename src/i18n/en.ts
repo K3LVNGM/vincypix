@@ -42,6 +42,10 @@ const en = {
   home: {
     introTitle: 'I’m Vincy, a photographer in Arusha',
     intro: 'I shoot weddings, safaris, companies, celebrations and portraits across northern Tanzania.',
+    heroLine: 'Photographer in Arusha for weddings, safaris, companies, celebrations and portraits.',
+    portraitSample: 'Sample photo, not Vincy',
+    portraitSampleAlt: 'Sample photo of a photographer holding a camera',
+    portraitAlt: 'Vincy holding his camera',
     introMore:
       'Great photographs are waited for: the right light, the honest laugh, the lion that finally turns its head. I bring patience, so you can live the day and still keep it.',
     slider: { title: 'Faces, light and the wild', previous: 'Previous', next: 'Next', pause: 'Pause', play: 'Play' },
@@ -210,7 +214,7 @@ const en = {
     contact: 'Contact',
     follow: 'Follow',
     rights: 'All rights reserved.',
-    credits: 'Sample photos from MotionSites.',
+    credits: 'Sample photos from MotionSites. The sample photographer was made with AI.',
   },
   notFound: {
     title: 'Lost on safari',

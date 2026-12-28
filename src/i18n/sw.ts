@@ -44,6 +44,10 @@ const sw: Dict = {
   home: {
     introTitle: 'Mimi ni Vincy, mpiga picha wa Arusha',
     intro: 'Napiga picha za harusi, safari, makampuni, sherehe na picha binafsi kote kaskazini mwa Tanzania.',
+    heroLine: 'Mpiga picha wa Arusha kwa harusi, safari, makampuni, sherehe na picha binafsi.',
+    portraitSample: 'Picha ya mfano, si Vincy',
+    portraitSampleAlt: 'Picha ya mfano ya mpiga picha aliyeshika kamera',
+    portraitAlt: 'Vincy akiwa ameshika kamera yake',
     introMore:
       'Picha nzuri husubiriwa: mwanga sahihi, kicheko cha kweli, simba anayegeuza kichwa hatimaye. Ninaleta subira, ili wewe ufurahie siku yako na bado uitunze.',
     slider: { title: 'Nyuso, mwanga na pori', previous: 'Nyuma', next: 'Mbele', pause: 'Simamisha', play: 'Endesha' },
@@ -212,7 +216,7 @@ const sw: Dict = {
     contact: 'Mawasiliano',
     follow: 'Tufuate',
     rights: 'Haki zote zimehifadhiwa.',
-    credits: 'Picha za mfano kutoka MotionSites.',
+    credits: 'Picha za mfano kutoka MotionSites. Picha ya mfano ya mpiga picha imetengenezwa na AI.',
   },
   notFound: {
     title: 'Umepotea safarini',

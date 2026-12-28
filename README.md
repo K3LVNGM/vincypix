@@ -22,7 +22,7 @@ Gallery photos live in the private R2 bucket `vincypix-galleries`. Uploads stop 
 | All English text | `src/i18n/en.ts` |
 | All Kiswahili text | `src/i18n/sw.ts` |
 | Client reviews | `src/data/reviews.ts` (samples are marked `sample: true` and labelled on the site; the section is hidden while the list is empty) |
-| Photos of Vincy (portrait, at work) | `vincy` at the end of `src/data/photos.ts` |
+| Photos of Vincy (cut-out for the home page opening, portrait, at work) | `vincy` at the end of `src/data/photos.ts` |
 
 The table above is the whole content of the site. What is still missing stays hidden instead of showing a made-up value:
 
