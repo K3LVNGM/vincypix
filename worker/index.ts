@@ -171,25 +171,42 @@ async function appPage(request: Request, env: Env, path: string) {
   return out;
 }
 
+// Filled in by astro.config.mjs.
+declare const __PAGES__: string[];
+declare const __BUILD__: string;
+const LOST = '/404';
+
 /**
- * A public page. Drawing one takes a few milliseconds, so each server keeps what it drew
- * until something is saved in /admin.
+ * A public page. Drawing one costs more than Cloudflare's free 10 ms, so a finished page is stored in R2 and used
+ * until something is saved in /admin or a new build goes live. Each server also holds what it used.
  */
-let drawn = { stamp: '', pages: new Map<string, { html: string; etag: string }>() };
+type Page = { html: string; etag: string };
+let held = { stamp: '', pages: new Map<string, Page>() };
 async function page(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const draw = () => handle(request as never, env as never, ctx) as unknown as Promise<Response>;
-  if (request.method !== 'GET' && request.method !== 'HEAD') return draw();
-  const { stamp } = await readDocs(env);
-  if (drawn.stamp !== stamp) drawn = { stamp, pages: new Map() };
-  const { pages } = drawn;
-  const path = new URL(request.url).pathname;
-  let hit = pages.get(path);
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/(.)\/$/, '$1');
+  const lost = !__PAGES__.includes(path);
+  if (request.method !== 'GET' && request.method !== 'HEAD') return handle(request as never, env as never, ctx) as unknown as Promise<Response>;
+
+  const stamp = `${__BUILD__} ${(await readDocs(env)).stamp}`;
+  if (held.stamp !== stamp) held = { stamp, pages: new Map() };
+  const { pages } = held;
+  const name = lost ? LOST : path;
+  let hit = pages.get(name);
   if (!hit) {
-    const res = await draw();
-    if (res.status !== 200 || request.method === 'HEAD' || !res.headers.get('content-type')?.startsWith('text/html')) return res;
-    const html = await res.text();
-    hit = { html, etag: `"${await sha256(html)}"` };
-    pages.set(path, hit);
+    // One stored copy per page, replaced when it is out of date, so these never pile up.
+    const key = `pages${name}`;
+    const stored = await env.PHOTOS.get(key).catch(() => null);
+    if (stored?.customMetadata?.stamp === stamp) hit = { html: await stored.text(), etag: stored.customMetadata.etag };
+    else {
+      const ask = new Request(new URL(lost ? LOST : url.pathname, url), { headers: request.headers });
+      const res = (await handle(ask as never, env as never, ctx)) as unknown as Response;
+      if (res.status !== (lost ? 404 : 200) || !res.headers.get('content-type')?.startsWith('text/html')) return res;
+      const html = await res.text();
+      hit = { html, etag: `"${await sha256(html)}"` };
+      ctx.waitUntil(env.PHOTOS.put(key, html, { customMetadata: { stamp, etag: hit.etag } }).catch((err) => console.error('page not stored', err)));
+    }
+    pages.set(name, hit);
   }
   const headers = {
     'content-type': 'text/html; charset=utf-8',
@@ -197,6 +214,7 @@ async function page(request: Request, env: Env, ctx: ExecutionContext): Promise<
     'x-content-type-options': 'nosniff',
     etag: hit.etag,
   };
+  if (lost) return new Response(hit.html, { status: 404, headers });
   const same = request.headers.get('if-none-match')?.replace(/^W\//, '') === hit.etag;
   return same ? new Response(null, { status: 304, headers }) : new Response(hit.html, { headers });
 }
