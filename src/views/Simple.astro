@@ -5,7 +5,6 @@ import PageHero from '../components/PageHero.astro';
 import PackageCards from '../components/PackageCards.astro';
 import Head from '../components/Head.astro';
 import Wall from '../components/Wall.astro';
-import { byCat } from '../data/photos';
 import { t, type Lang } from '../i18n';
 import type { ServiceKey } from '../data/packages';
 
@@ -20,7 +19,7 @@ const name = d.services[service].title;
 ---
 
 <BaseLayout lang={lang} title={name} description={p.lead}>
-  <PageHero label={name} title={p.title} lead={p.lead} photos={byCat(service).map((x) => x.file)} />
+  <PageHero label={name} title={p.title} lead={p.lead} photos={Astro.locals.content.spot(service)} />
 
   {
     service === 'corporate' && (

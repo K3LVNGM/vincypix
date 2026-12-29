@@ -3,14 +3,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PackageCards from '../components/PackageCards.astro';
 import PageHero from '../components/PageHero.astro';
 import { t, type Lang } from '../i18n';
-import { packages, type ServiceKey } from '../data/packages';
+import { SERVICES } from '../data/packages';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const d = t(lang);
-const order: ServiceKey[] = ['weddings', 'safari', 'corporate', 'events', 'studio'];
+const { packages } = Astro.locals.content;
+const order = SERVICES.filter((s) => packages[s].length);
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'OfferCatalog',
@@ -20,8 +21,7 @@ const schema = {
       '@type': 'Offer',
       name: p.name[lang],
       description: p.summary[lang],
-      price: p.tzs,
-      priceCurrency: 'TZS',
+      ...(p.tzs && { price: p.tzs, priceCurrency: 'TZS' }),
       category: s,
     })),
   ),
@@ -29,7 +29,7 @@ const schema = {
 ---
 
 <BaseLayout lang={lang} title={d.nav.packages} description={d.packagesPage.lead} schema={schema}>
-  <PageHero label={d.nav.packages} title={d.packagesPage.title} lead={d.packagesPage.lead} photos={[]}>
+  <PageHero label={d.nav.packages} title={d.packagesPage.title} lead={d.packagesPage.lead}>
     <nav aria-label={d.nav.packages}>
       {order.map((s) => <a href={`#${s}`} class="btn quiet">{d.services[s].title}</a>)}
     </nav>

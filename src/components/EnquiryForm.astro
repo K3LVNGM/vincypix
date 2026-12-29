@@ -1,7 +1,7 @@
 ---
 /* Smart enquiry form: fields adapt to the chosen service. Posts to the Worker at /api/enquiry. */
 import { t, type Lang } from '../i18n';
-import { packages, fmtTZS } from '../data/packages';
+import { fmtTZS } from '../data/packages';
 import { site } from '../data/site';
 
 interface Props {
@@ -10,9 +10,10 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const f = d.contact.form;
+const { packages } = Astro.locals.content;
 const services = ['weddings', 'safari', 'corporate', 'events', 'studio'] as const;
 const pkgOptions = Object.fromEntries(
-  services.map((s) => [s, packages[s].map((p) => ({ id: p.id, label: `${p.name[lang]} — ${fmtTZS(p.tzs)}` }))]),
+  services.map((s) => [s, packages[s].map((p) => ({ id: p.id, label: `${p.name[lang]}, ${p.tzs ? fmtTZS(p.tzs) : d.common.onRequest}` }))]),
 );
 const labels = {
   location: f.location,

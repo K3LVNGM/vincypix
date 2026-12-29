@@ -4,7 +4,6 @@ import PageHero from '../components/PageHero.astro';
 import PackageCards from '../components/PackageCards.astro';
 import Wall from '../components/Wall.astro';
 import Head from '../components/Head.astro';
-import { byCat } from '../data/photos';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -19,7 +18,7 @@ const legend = [s.seasonLegend.wet, s.seasonLegend.good, s.seasonLegend.best];
 ---
 
 <BaseLayout lang={lang} title={s.title} description={s.lead}>
-  <PageHero label={d.nav.safari} title={s.title} lead={s.lead} photos={byCat('safari').map((p) => p.file)} />
+  <PageHero label={d.nav.safari} title={s.title} lead={s.lead} photos={Astro.locals.content.spot('safari')} />
 
   <div class="places">
     <section class="panel"><Head title={s.serengetiTitle} text={s.serengetiText} /></section>

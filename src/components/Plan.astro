@@ -2,8 +2,8 @@
 /* Pick a kind of shoot and a package, see the price, and carry both into the enquiry form. */
 import Head from './Head.astro';
 import Fan from './Fan.astro';
-import { byCat, photos } from '../data/photos';
-import { packages, fmtTZS, fmtUSD, type ServiceKey } from '../data/packages';
+import { hasSample } from '../data/content';
+import { fmtTZS, fmtUSD, SERVICES } from '../data/packages';
 import { t, href, type Lang } from '../i18n';
 
 interface Props {
@@ -12,7 +12,9 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const p = d.home.plan;
-const kinds: ServiceKey[] = ['weddings', 'safari', 'corporate', 'events', 'studio'];
+const { packages, photos } = Astro.locals.content;
+const kinds = SERVICES.filter((k) => packages[k].length);
+const decks = kinds.map((k) => photos.filter((x) => x.cat === k).slice(0, 5));
 const data = kinds.map((k) => ({
   id: k,
   name: d.services[k].title,
@@ -21,23 +23,23 @@ const data = kinds.map((k) => ({
   packages: packages[k].map((x) => ({
     id: x.id,
     name: x.name[lang],
-    price: fmtTZS(x.tzs),
-    unit: [fmtUSD(x.usd), x.unit?.[lang]].filter(Boolean).join(', '),
+    price: x.tzs ? fmtTZS(x.tzs) : d.common.onRequest,
+    unit: [x.usd > 0 && fmtUSD(x.usd), x.unit?.[lang]].filter(Boolean).join(', '),
     get: x.features.slice(0, 3).map((f) => f[lang]).join(', '),
   })),
 }));
 const link = `${href('/contact', lang)}?service=%s&package=%p#enquiry`;
 const one = data[0];
-const pack = one.packages[one.first];
+const pack = one?.packages[one.first];
 ---
 
-<section class="panel dark plan" data-plan={JSON.stringify(data)} data-link={link}>
+{one && <section class="panel dark plan" data-plan={JSON.stringify(data)} data-link={link}>
   <Head label={p.label} title={p.title} text={p.text} />
   <div class="pair">
     <div class="frame">
       <div class="prints">
-        {kinds.map((k, i) => <div class:list={['deck', { on: i === 0 }]}><Fan files={byCat(k).slice(0, 5).map((x) => x.file)} /></div>)}
-        {photos.some((x) => !x.place) && <p class="under eyebrow">{d.common.sample}</p>}
+        {decks.map((x, i) => <div class:list={['deck', { on: i === 0 }]}><Fan photos={x} /></div>)}
+        {hasSample(decks.flat()) && <p class="under eyebrow">{d.common.sample}</p>}
       </div>
     </div>
     <div class="frame">
@@ -53,10 +55,13 @@ const pack = one.packages[one.first];
     </div>
   </div>
   <p class="hint">{p.hint}</p>
-</section>
+</section>}
 
 <script>
-  const plan = document.querySelector<HTMLElement>('.plan')!;
+  const plan = document.querySelector<HTMLElement>('.plan');
+  if (plan) start(plan);
+
+  function start(plan: HTMLElement) {
   type Kind = { id: string; name: string; first: number; packages: { id: string; name: string; price: string; unit: string; get: string }[] };
   const kinds = JSON.parse(plan.dataset.plan!) as Kind[];
   const decks = plan.querySelectorAll('.deck');
@@ -83,6 +88,7 @@ const pack = one.packages[one.first];
     n = (n + 1) % kinds[k].packages.length;
     show();
   });
+  }
 </script>
 
 <style>

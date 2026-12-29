@@ -1,14 +1,15 @@
 ---
 /* Page opening: a dark panel with the title in the middle and a row of prints under it. */
 import Fan from './Fan.astro';
+import type { SitePhoto } from '../data/photos';
 
 interface Props {
   label: string;
   title: string;
   lead: string;
-  photos: string[];
+  photos?: SitePhoto[];
 }
-const { label, title, lead, photos } = Astro.props;
+const { label, title, lead, photos = [] } = Astro.props;
 ---
 
 <section class="panel dark hero">
@@ -17,7 +18,7 @@ const { label, title, lead, photos } = Astro.props;
     <h1>{title}</h1>
     <p class="lead">{lead}</p>
   </div>
-  {photos.length > 0 && <Fan row files={photos} />}
+  {photos.length > 0 && <Fan row photos={photos} />}
   <slot />
 </section>
 

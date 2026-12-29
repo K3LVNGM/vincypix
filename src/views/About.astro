@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Head from '../components/Head.astro';
-import { img, vincy } from '../data/photos';
+import Photo from '../components/Photo.astro';
 import { t, type Lang } from '../i18n';
 
 interface Props {
@@ -12,13 +11,14 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const a = d.about;
-const photos = ['lion-gaze.webp', 'gown-sage.webp', 'corp-back.webp', 'elephant-portrait.jpg', 'night-lamp.webp'];
+const { spot } = Astro.locals.content;
+const portrait = spot('portrait')[0];
 ---
 
 <BaseLayout lang={lang} title={d.nav.about} description={a.lead}>
-  <PageHero label={d.nav.about} title={a.title} lead={a.lead} photos={photos} />
-  <section class:list={['panel', 'story', { pic: vincy.portrait }]}>
-    {vincy.portrait && <Image src={img(vincy.portrait)} alt={d.home.portraitAlt} widths={[500, 900]} sizes="(min-width: 860px) 40vw, 94vw" />}
+  <PageHero label={d.nav.about} title={a.title} lead={a.lead} photos={spot('about')} />
+  <section class:list={['panel', 'story', { pic: portrait }]}>
+    {portrait && <Photo photo={portrait} alt={d.home.portraitAlt} sizes="(min-width: 860px) 40vw, 94vw" />}
     {a.story.map((p) => <p>{p}</p>)}
   </section>
   <section class="panel">

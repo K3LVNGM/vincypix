@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BigName from '../components/BigName.astro';
 import Head from '../components/Head.astro';
@@ -9,9 +8,10 @@ import SafariDay from '../components/SafariDay.astro';
 import Plan from '../components/Plan.astro';
 import Pack from '../components/Pack.astro';
 import Reviews from '../components/Reviews.astro';
-import { img, photos, vincy } from '../data/photos';
+import Photo from '../components/Photo.astro';
+import { hasSample, lowest } from '../data/content';
 import { site } from '../data/site';
-import { packages, fmtTZS, type ServiceKey } from '../data/packages';
+import { fmtTZS, SERVICES } from '../data/packages';
 import { t, href, langs, type Lang } from '../i18n';
 
 interface Props {
@@ -20,36 +20,33 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const h = d.home;
-const slides = ['corp-cap.webp', 'gown-ivory.webp', 'lion-gaze.webp', 'night-umbrella.webp', 'corp-profile.webp', 'census.webp', 'elephant-portrait.jpg', 'night-lamp.webp', 'gown-champagne.webp', 'corp-back.webp', 'gown-sage.webp', 'herd.webp'];
-const services = [
-  ['weddings', 'gown-sage.webp'],
-  ['safari', 'elephant-portrait.jpg'],
-  ['corporate', 'corp-profile.webp'],
-  ['events', 'night-cafe.webp'],
-  ['studio', 'gown-champagne.webp'],
-] as const;
-const from = (k: ServiceKey) => fmtTZS(Math.min(...packages[k].map((p) => p.tzs)));
+const { packages, spot } = Astro.locals.content;
+const pictures = spot('cards');
 const cards = [
-  ...services.map(([k, f]) => ({ to: `/${k}`, photo: f, title: d.services[k].title, text: d.services[k].text, note: `${d.common.from} ${from(k)}` })),
-  { to: '/portfolio', photo: 'night-umbrella.webp', title: d.common.allWork, text: h.allWorkText, note: '' },
+  ...SERVICES.map((k) => {
+    const from = lowest(packages[k]);
+    return { to: `/${k}`, title: d.services[k].title, text: d.services[k].text, note: from ? `${d.common.from} ${fmtTZS(from)}` : '' };
+  }),
+  { to: '/portfolio', title: d.common.allWork, text: h.allWorkText, note: '' },
 ];
-const hire = packages.studio.find((p) => p.id === 'studio-hire')!;
+const every = Object.values(packages).flat();
+const hire = packages.studio.find((p) => p.id === 'studio-hire');
+const start = lowest(every);
 const facts = [
-  [String(services.length), h.facts.kinds],
-  [String(Object.values(packages).flat().length), h.facts.packages],
+  [String(SERVICES.length), h.facts.kinds],
+  [String(every.length), h.facts.packages],
   [String(langs.length), h.facts.languages],
-  [fmtTZS(hire.tzs), h.facts.hire],
+  // Studio hire while it is offered, otherwise the lowest price of all.
+  ...(hire?.tzs ? [[fmtTZS(hire.tzs), h.facts.hire]] : start ? [[fmtTZS(start), h.facts.start]] : []),
 ];
+const best = packages.weddings.find((p) => p.featured) ?? packages.weddings[0];
 const offers = [
-  ['studio', packages.studio[0]],
-  ['weddings', packages.weddings.find((p) => p.featured)!],
-] as const;
-const stacks = [
-  ['night-lamp.webp', 'gown-champagne.webp', 'corp-back.webp'],
-  ['herd.webp', 'elephant-portrait.jpg', 'dust.webp'],
-  ['gown-ivory.webp', 'night-cafe.webp', 'gown-sage.webp'],
+  ...packages.studio.slice(0, 1).map((p) => ['studio', p] as const),
+  ...(best ? [['weddings', best] as const] : []),
 ];
-const atWork = vincy.atWork[0];
+const stacks = spot('stacks');
+const portrait = spot('portrait')[0];
+const vincy = portrait ?? spot('cutout')[0];
 const words = h.typed.words;
 ---
 
@@ -66,14 +63,14 @@ const words = h.typed.words;
       <h2 class="typed" data-words={JSON.stringify(words)}>
         {h.typed.lead} <span>{words[words.length - 1]}</span>
       </h2>
-      {photos.some((p) => !p.place) && <p>{d.common.placeholderNote}</p>}
+      {hasSample(pictures) && <p>{d.common.placeholderNote}</p>}
     </div>
     <ul class="cards rise">
       {
-        cards.map((c) => (
+        cards.map((c, i) => (
           <li>
             <a href={href(c.to, lang)}>
-              <Image src={img(c.photo)} alt="" widths={[360, 640, 960]} sizes="(min-width: 860px) 32vw, 52vw" />
+              <Photo photo={pictures[i]} sizes="(min-width: 860px) 32vw, 52vw" />
               <div>
                 <h3>{c.title}</h3>
                 <p>{c.text}</p>
@@ -88,24 +85,18 @@ const words = h.typed.words;
   </section>
 
   <SafariDay lang={lang} />
-  <Slider lang={lang} files={slides} />
+  <Slider lang={lang} />
   <Plan lang={lang} />
 
   <section class="panel">
     <Head label={d.nav.about} title={d.about.title} text={d.about.lead} />
     <div class="bento rise">
       <div class="face">
-        {vincy.portrait ? (
-          <Image src={img(vincy.portrait)} alt={`${site.photographer}, ${d.nav.about}`} widths={[300, 600]} sizes="(min-width: 860px) 24vw, 46vw" />
-        ) : vincy.cutout && (
-          <>
-            <Image src={img(vincy.cutout)} alt={vincy.cutoutIsSample ? h.portraitSampleAlt : h.portraitAlt} widths={[300, 600]} sizes="(min-width: 860px) 24vw, 46vw" />
-            {vincy.cutoutIsSample && <p class="tag">{h.portraitSample}</p>}
-          </>
-        )}
+        <Photo photo={vincy} alt={vincy?.sample ? h.portraitSampleAlt : h.portraitAlt} sizes="(min-width: 860px) 24vw, 46vw" />
+        {vincy?.sample && <p class="tag">{h.portraitSample}</p>}
       </div>
       <p class="words">{h.introMore}</p>
-      <div class="work"><Image src={img(atWork || 'dust.webp')} alt="" widths={[400, 800]} sizes="(min-width: 860px) 32vw, 60vw" /></div>
+      <div class="work"><Photo photo={spot('work')[0]} sizes="(min-width: 860px) 32vw, 60vw" /></div>
       <div class="open"><p>{site.studioAddress}</p><p>{site.hours[lang]}</p></div>
     </div>
     <p class="eyebrow where">{d.safari.parksLabel}</p>
@@ -115,13 +106,13 @@ const words = h.typed.words;
     <a href={href('/about', lang)} class="btn quiet full">{d.common.learnMore}<span class="sr">: {d.nav.about}</span></a>
   </section>
 
-  <section class="panel accent">
+  {offers.length > 0 && <section class="panel accent">
     <Head label={d.nav.packages} title={d.packagesPage.title} text={d.packagesPage.lead} />
     <div class="offers">
       {offers.map(([k, p]) => <Pack lang={lang} service={k} pack={p} kind={d.services[k].title} />)}
     </div>
     <a href={href('/packages', lang)} class="btn full">{d.common.seePackages}</a>
-  </section>
+  </section>}
 
   <section class="panel dark">
     <Head label={h.galleryLabel} title={h.galleryTitle} text={h.galleryText} />
@@ -130,7 +121,7 @@ const words = h.typed.words;
         h.galleryPoints.map((x, i) => (
           <li class="frame">
             <div>
-              <Fan files={stacks[i]} />
+              <Fan photos={stacks.slice(i * 3, i * 3 + 3)} />
               <h3>{x.t}</h3>
               <p>{x.d}</p>
             </div>

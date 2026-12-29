@@ -5,25 +5,6 @@
 export type ZipEntry = { key: string; name: string; size: number; crc: number };
 
 const te = new TextEncoder();
-const MAX_FILES = 250;
-const MAX_BYTES = 1_000_000_000;
-
-/** Splits a gallery into ZIPs that a phone and one Worker request can both handle. */
-export function splitParts<T extends { size_full: number }>(photos: T[]): T[][] {
-  const parts: T[][] = [];
-  let bytes = 0;
-  for (const p of photos) {
-    const last = parts[parts.length - 1];
-    if (!last || last.length >= MAX_FILES || bytes + p.size_full > MAX_BYTES) {
-      parts.push([p]);
-      bytes = p.size_full;
-    } else {
-      last.push(p);
-      bytes += p.size_full;
-    }
-  }
-  return parts;
-}
 
 export function uniqueNames(names: string[]): string[] {
   const seen = new Set<string>();

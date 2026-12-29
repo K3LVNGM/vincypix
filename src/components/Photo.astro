@@ -1,0 +1,32 @@
+---
+/* One photo in the sizes it has. Nothing when there is no photo. */
+import type { SitePhoto } from '../data/photos';
+
+interface Props {
+  photo?: SitePhoto;
+  sizes: string;
+  alt?: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'auto';
+  draggable?: 'false';
+}
+const { photo: p, sizes, alt = '', loading = 'lazy', fetchpriority, draggable } = Astro.props;
+---
+
+{
+  p && (
+    <img
+      src={(p.src[1] ?? p.src[0])[1]}
+      srcset={p.src.map(([w, url]) => `${url} ${w}w`).join(', ')}
+      sizes={sizes}
+      width={p.w}
+      height={p.h}
+      alt={alt}
+      loading={loading}
+      decoding="async"
+      fetchpriority={fetchpriority}
+      draggable={draggable}
+      style={p.focus && `object-position:${p.focus[0]}% ${p.focus[1]}%`}
+    />
+  )
+}

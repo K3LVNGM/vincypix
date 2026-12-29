@@ -1,8 +1,7 @@
 /**
- * ─────────────────────────────────────────────────────────────
- *  PACKAGES & PRICES  (exact prices, shown in TZS and USD)
- *  TODO(Vincy): confirm every price and inclusion below.
- * ─────────────────────────────────────────────────────────────
+ * STARTING PACKAGES & PRICES (TZS and USD)
+ * The site shows these until packages are saved in /admin > Packages. From then on it shows the saved ones,
+ * and changing this file has no effect. "Earlier versions" in /admin can bring these back.
  */
 export type L = { en: string; sw: string };
 export type Pkg = {
@@ -12,14 +11,19 @@ export type Pkg = {
   usd: number;
   unit?: L;
   featured?: boolean;
+  hidden?: boolean;
   summary: L;
   features: L[];
 };
-export type ServiceKey = 'weddings' | 'safari' | 'corporate' | 'events' | 'studio';
+/** tzs 0 = the price is given on request */
+export type AddOn = { id: string; name: L; tzs: number; usd: number };
+export const SERVICES = ['weddings', 'safari', 'corporate', 'events', 'studio'] as const;
+export type ServiceKey = (typeof SERVICES)[number];
+export type PackagesDoc = { services: Record<ServiceKey, Pkg[]>; addOns: AddOn[] };
 
 const l = (en: string, sw: string): L => ({ en, sw });
 
-export const packages: Record<ServiceKey, Pkg[]> = {
+const services: Record<ServiceKey, Pkg[]> = {
   weddings: [
     {
       id: 'wedding-essential',
@@ -248,15 +252,15 @@ export const packages: Record<ServiceKey, Pkg[]> = {
   ],
 };
 
-export const addOns: Record<'weddings', { name: L; tzs: number; usd: number }[]> = {
-  weddings: [
-    { name: l('Extra hour of coverage', 'Saa ya ziada'), tzs: 200_000, usd: 80 },
-    { name: l('Second photographer', 'Mpiga picha wa pili'), tzs: 500_000, usd: 195 },
-    { name: l('Highlight film (3–5 min)', 'Filamu fupi ya harusi (dak 3–5)'), tzs: 1_200_000, usd: 465 },
-    { name: l('Parents’ album (20 pages)', 'Albamu ya wazazi (kurasa 20)'), tzs: 350_000, usd: 135 },
-    { name: l('Travel outside Arusha region', 'Safari nje ya mkoa wa Arusha'), tzs: 0, usd: 0 },
-  ],
-};
+const addOns: AddOn[] = [
+  { id: 'extra-hour', name: l('Extra hour of coverage', 'Saa ya ziada'), tzs: 200_000, usd: 80 },
+  { id: 'second-photographer', name: l('Second photographer', 'Mpiga picha wa pili'), tzs: 500_000, usd: 195 },
+  { id: 'highlight-film', name: l('Highlight film (3–5 min)', 'Filamu fupi ya harusi (dak 3–5)'), tzs: 1_200_000, usd: 465 },
+  { id: 'parents-album', name: l('Parents’ album (20 pages)', 'Albamu ya wazazi (kurasa 20)'), tzs: 350_000, usd: 135 },
+  { id: 'travel', name: l('Travel outside Arusha region', 'Safari nje ya mkoa wa Arusha'), tzs: 0, usd: 0 },
+];
+
+export const startingPackages: PackagesDoc = { services, addOns };
 
 export const fmtTZS = (n: number) => `TZS ${n.toLocaleString('en-US')}`;
 export const fmtUSD = (n: number) => `USD ${n.toLocaleString('en-US')}`;

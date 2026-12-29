@@ -1,33 +1,29 @@
 ---
 /* The photo wall: uncropped photos in justified rows, with an optional filter and a full-screen viewer. */
-import { Image, getImage } from 'astro:assets';
-import { img, photos as all, type Category } from '../data/photos';
-import { t, type Lang } from '../i18n';
+import Photo from './Photo.astro';
+import { hasSample } from '../data/content';
+import type { ServiceKey } from '../data/packages';
+import { caption, t, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
-  category?: Category;
+  category?: ServiceKey;
   filters?: boolean;
 }
 const { lang, category, filters = false } = Astro.props;
 const d = t(lang);
-const items = await Promise.all(
-  all
-    .filter((p) => !category || p.cat === category)
-    .map(async (p) => {
-      const src = img(p.file);
-      const w = Math.min(2000, src.width);
-      const full = await getImage({ src, width: w, format: 'webp', quality: 82 });
-      const caption = p.place ? `${p.title[lang]}, ${p.place[lang]}` : `${p.title[lang]} (${d.common.sample})`;
-      return { ...p, caption, src, w, h: Math.round((src.height / src.width) * w), full: full.src };
-    }),
-);
+const items = Astro.locals.content.photos
+  .filter((p) => !category || p.cat === category)
+  .map((p) => {
+    const [w, full] = p.src[p.src.length - 1];
+    return { p, caption: caption(p, lang), full, w, h: Math.round((p.h / p.w) * w) };
+  });
 // A handful of photos cannot fill a row, so they stand together in the middle instead.
-const few = items.reduce((n, p) => n + p.w / p.h, 0) < 3.2;
-const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as const;
+const few = items.reduce((n, x) => n + x.w / x.h, 0) < 3.2;
+const cats = (['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as const).filter((c) => c === 'all' || items.some((x) => x.p.cat === c));
 ---
 
-<div class="panel wall-block">
+{items.length > 0 && <div class="panel wall-block">
   {
     filters && (
       <div class="filters" role="group" aria-label={d.nav.portfolio}>
@@ -41,23 +37,23 @@ const cats = ['all', 'weddings', 'safari', 'corporate', 'events', 'studio'] as c
   }
   <div class:list={['wall', { few }]}>
     {
-      items.map((p, i) => (
+      items.map(({ p, caption, full, w, h }, i) => (
         <a
-          href={p.full}
+          href={full}
           data-cat={p.cat}
-          data-pswp-width={p.w}
-          data-pswp-height={p.h}
-          data-caption={p.caption}
+          data-pswp-width={w}
+          data-pswp-height={h}
+          data-caption={caption}
           target="_blank"
-          style={`--r:${(p.src.width / p.src.height).toFixed(4)};view-transition-name:${filters ? `p${i}` : 'none'}`}
+          style={`--r:${(p.w / p.h).toFixed(4)};view-transition-name:${filters ? `p${i}` : 'none'}`}
         >
-          <Image src={p.src} alt={p.caption} loading={filters && i < 3 ? 'eager' : 'lazy'} fetchpriority={filters && i === 0 ? 'high' : 'auto'} widths={[360, 640, 1000]} sizes={p.src.width > p.src.height ? '(min-width: 700px) 45vw, 100vw' : '(min-width: 700px) 20vw, 50vw'} />
+          <Photo photo={p} alt={caption} loading={filters && i < 3 ? 'eager' : 'lazy'} fetchpriority={filters && i === 0 ? 'high' : 'auto'} sizes={p.w > p.h ? '(min-width: 700px) 45vw, 100vw' : '(min-width: 700px) 20vw, 50vw'} />
         </a>
       ))
     }
   </div>
-  {items.some((p) => !p.place) && <p class="small mute note">{d.common.placeholderNote}</p>}
-</div>
+  {hasSample(items.map((x) => x.p)) && <p class="small mute note">{d.common.placeholderNote}</p>}
+</div>}
 
 <script>
   import PhotoSwipeLightbox from 'photoswipe/lightbox';

@@ -27,10 +27,8 @@ const d = t(lang);
     {p.features.map((f) => <li>{f[lang]}</li>)}
   </ul>
   <p class="price">
-    <b>{fmtTZS(p.tzs)}</b>
-    <span>
-      {fmtUSD(p.usd)}{p.unit && <>, {p.unit[lang]}</>}
-    </span>
+    <b>{p.tzs ? fmtTZS(p.tzs) : d.common.onRequest}</b>
+    <span>{[p.usd > 0 && fmtUSD(p.usd), p.unit?.[lang]].filter(Boolean).join(', ')}</span>
   </p>
   <a href={`${href('/contact', lang)}?service=${service}&package=${p.id}#enquiry`} class="btn full" aria-label={`${d.common.selectThis}: ${p.name[lang]}`}>
     {d.common.selectThis}

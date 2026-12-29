@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { t, href, basePath, type Lang } from '../i18n';
 import { site } from '../data/site';
+import { fmtTZS } from '../data/packages';
 
 interface Props {
   lang: Lang;
@@ -21,6 +22,7 @@ const path = basePath(Astro.url.pathname);
 const canonical = new URL(href(path, lang), Astro.site).href;
 const altEn = new URL(href(path, 'en'), Astro.site).href;
 const altSw = new URL(href(path, 'sw'), Astro.site).href;
+const prices = Object.values(Astro.locals.content.packages).flat().map((p) => p.tzs).filter(Boolean);
 const ogImage = image ? new URL(image, Astro.site).href : new URL('/og.jpg', Astro.site).href;
 
 const business = {
@@ -32,7 +34,7 @@ const business = {
   image: ogImage,
   ...(site.phone && { telephone: site.phone }),
   ...(site.email && { email: site.email }),
-  priceRange: 'TZS 60,000 – TZS 6,000,000',
+  ...(prices.length && { priceRange: `${fmtTZS(Math.min(...prices))} – ${fmtTZS(Math.max(...prices))}` }),
   address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'TZ' },
   areaServed: ['Arusha', 'Serengeti', 'Kilimanjaro', 'Tanzania'],
   founder: { '@type': 'Person', name: site.photographer, jobTitle: 'Photographer' },

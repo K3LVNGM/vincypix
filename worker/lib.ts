@@ -24,7 +24,12 @@ export type Gallery = {
   cover_id: string | null;
   created_at: number;
   last_opened_at: number | null;
+  cover_style: 'split' | 'full' | 'plain';
+  theme: 'light' | 'dark';
+  favourites: number;
 };
+/** Photos follow the order of the albums, then their file names. Photos outside an album come last. */
+export const PHOTO_ORDER = 'ORDER BY a.position IS NULL, a.position, p.filename COLLATE NOCASE, p.id';
 
 export const VARIANTS = ['thumb', 'web', 'full'] as const;
 export type Variant = (typeof VARIANTS)[number];
@@ -48,8 +53,11 @@ export const json = (data: unknown, status = 200, headers: Record<string, string
 
 export const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-export async function body(request: Request): Promise<Record<string, unknown>> {
-  if (Number(request.headers.get('content-length') || 0) > 20_000) throw new HttpError(413, 'too_large');
+export const now = () => Math.floor(Date.now() / 1000);
+export const limitBytes = (env: Env) => Number(env.STORAGE_LIMIT_BYTES) || 9_500_000_000;
+
+export async function body(request: Request, max = 20_000): Promise<Record<string, unknown>> {
+  if (Number(request.headers.get('content-length') || 0) > max) throw new HttpError(413, 'too_large');
   try {
     const data = await request.json();
     if (data && typeof data === 'object' && !Array.isArray(data)) return data as Record<string, unknown>;
