@@ -1,15 +1,14 @@
 /** Staff dashboard API: sign-in, team, galleries and photo uploads. */
+import { cleanSitePhotos, content, sitePhotos } from './content';
 import {
-  body, clearLimit, clientIp, decryptPin, encryptPin, getCookie, hmac, HttpError, isExpired, json, limit, photoKey, randomId,
+  body, clearLimit, clientIp, decryptPin, encryptPin, getCookie, hmac, HttpError, isExpired, json, limit, limitBytes, now, photoKey, PHOTO_ORDER, randomId,
   requireSameOrigin, safeEqual, serveImage, setCookie, sha256, str, VARIANTS, type Env, type Gallery, type Variant,
 } from './lib';
 
 type User = { id: string; email: string; name: string; role: 'owner' | 'member' };
 const SESSION = 30 * 86400;
 const COOKIE_PATH = '/api/admin';
-const now = () => Math.floor(Date.now() / 1000);
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
-const limitBytes = (env: Env) => Number(env.STORAGE_LIMIT_BYTES) || 9_500_000_000;
 
 async function currentUser(request: Request, env: Env) {
   const token = getCookie(request, 'vp_admin');
@@ -111,7 +110,7 @@ const slugTail = () => {
 
 async function present(env: Env, g: Gallery & { photo_count?: number; bytes?: number }) {
   const { pin_enc, ...rest } = g;
-  return { ...rest, downloads: !!g.downloads, pin: pin_enc ? await decryptPin(env, pin_enc) : '', expired: isExpired(g) };
+  return { ...rest, downloads: !!g.downloads, favourites: !!g.favourites, pin: pin_enc ? await decryptPin(env, pin_enc) : '', expired: isExpired(g) };
 }
 const getGallery = async (env: Env, id: string) => {
   const g = await env.DB.prepare('SELECT * FROM galleries WHERE id = ?1').bind(id).first<Gallery>();
@@ -129,6 +128,9 @@ function readGallery(b: Record<string, unknown>) {
     expires_on: str(b.expires_on, 10),
     download_mode: b.download_mode === 'original' ? 'original' : 'high',
     downloads: b.downloads === false ? 0 : 1,
+    cover_style: ['full', 'plain'].includes(b.cover_style as string) ? (b.cover_style as string) : 'split',
+    theme: b.theme === 'dark' ? 'dark' : 'light',
+    favourites: b.favourites === false ? 0 : 1,
   };
   if (!g.title) throw new HttpError(422, 'title');
   if (g.pin && !/^[A-Za-z0-9]{4,12}$/.test(g.pin)) throw new HttpError(422, 'pin');
@@ -149,7 +151,8 @@ async function galleries(request: Request, env: Env, id?: string, sub?: string) 
       const [list, used] = await env.DB.batch<Record<string, unknown>>([
         env.DB.prepare(
           `SELECT g.*, COUNT(p.id) AS photo_count, COALESCE(SUM(p.size_thumb + p.size_web + p.size_full), 0) AS bytes,
-             COALESCE((SELECT id FROM photos WHERE id = g.cover_id AND status = 'ready'), MIN(p.id)) AS preview
+             COALESCE((SELECT id FROM photos WHERE id = g.cover_id AND status = 'ready'), MIN(p.id)) AS preview,
+             (SELECT COUNT(*) FROM pick_lists WHERE gallery_id = g.id AND sent_at IS NOT NULL) AS sent_lists
            FROM galleries g LEFT JOIN photos p ON p.gallery_id = g.id AND p.status = 'ready'
            GROUP BY g.id ORDER BY g.created_at DESC`,
         ),
@@ -166,11 +169,12 @@ async function galleries(request: Request, env: Env, id?: string, sub?: string) 
       const gid = randomId();
       const slug = `${slugify(g.title)}-${slugTail()}`;
       await env.DB.prepare(
-        `INSERT INTO galleries (id, slug, title, client_name, event_date, lang, pin_enc, expires_on, download_mode, downloads, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
+        `INSERT INTO galleries (id, slug, title, client_name, event_date, lang, pin_enc, expires_on, download_mode, downloads, created_at,
+           cover_style, theme, favourites)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`,
       )
         .bind(gid, slug, g.title, g.client_name, g.event_date, g.lang, g.pin ? await encryptPin(env, g.pin) : null,
-          g.expires_on || null, g.download_mode, g.downloads, now())
+          g.expires_on || null, g.download_mode, g.downloads, now(), g.cover_style, g.theme, g.favourites)
         .run();
       return json({ id: gid }, 201);
     }
@@ -185,16 +189,50 @@ async function galleries(request: Request, env: Env, id?: string, sub?: string) 
     await env.DB.prepare('UPDATE galleries SET cover_id = ?1 WHERE id = ?2').bind(pid, id).run();
     return json({ ok: true });
   }
+  if (sub === 'albums' && m === 'PUT') return saveAlbums(request, env, id);
+  if (sub === 'move' && m === 'POST') {
+    const b = await body(request, 100_000);
+    const album = str(b.album, 30) || null;
+    if (album && !(await env.DB.prepare('SELECT 1 FROM albums WHERE id = ?1 AND gallery_id = ?2').bind(album, id).first())) throw new HttpError(404, 'not_found');
+    await env.DB.prepare('UPDATE photos SET album_id = ?1 WHERE gallery_id = ?2 AND id IN (SELECT value FROM json_each(?3))')
+      .bind(album, id, readIds(b.photos))
+      .run();
+    return json({ ok: true });
+  }
+  if (sub === 'remove' && m === 'POST') {
+    const { results } = await env.DB.prepare('SELECT id, gallery_id FROM photos WHERE gallery_id = ?1 AND id IN (SELECT value FROM json_each(?2))')
+      .bind(id, readIds((await body(request, 100_000)).photos))
+      .all<{ id: string; gallery_id: string }>();
+    const gone = JSON.stringify(results.map((p) => p.id));
+    await deleteFiles(env, results);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM photos WHERE id IN (SELECT value FROM json_each(?1))').bind(gone),
+      env.DB.prepare('UPDATE galleries SET cover_id = NULL WHERE id = ?1 AND cover_id IN (SELECT value FROM json_each(?2))').bind(id, gone),
+    ]);
+    return json({ ok: true });
+  }
+  if (sub === 'unpick' && m === 'POST') {
+    await env.DB.prepare('DELETE FROM pick_lists WHERE id = ?1 AND gallery_id = ?2').bind(str((await body(request)).list, 30), id).run();
+    return json({ ok: true });
+  }
   if (sub) throw new HttpError(404, 'not_found');
 
   if (m === 'GET') {
-    const { results } = await env.DB.prepare(
-      `SELECT id, filename, width, height, size_thumb + size_web + size_full AS bytes FROM photos
-       WHERE gallery_id = ?1 AND status = 'ready' ORDER BY filename COLLATE NOCASE, id`,
-    )
-      .bind(id)
-      .all();
-    return json({ gallery: await present(env, g), photos: results });
+    const [photos, albums, lists, picks] = await env.DB.batch<Record<string, unknown>>([
+      env.DB.prepare(
+        `SELECT p.id, p.filename, p.width, p.height, p.album_id AS album, p.size_thumb + p.size_web + p.size_full AS bytes
+         FROM photos p LEFT JOIN albums a ON a.id = p.album_id WHERE p.gallery_id = ?1 AND p.status = 'ready' ${PHOTO_ORDER}`,
+      ).bind(id),
+      env.DB.prepare('SELECT id, name FROM albums WHERE gallery_id = ?1 ORDER BY position').bind(id),
+      env.DB.prepare('SELECT id, name, note, sent_at, updated_at FROM pick_lists WHERE gallery_id = ?1 ORDER BY updated_at DESC').bind(id),
+      env.DB.prepare('SELECT k.list_id, k.photo_id FROM picks k JOIN pick_lists l ON l.id = k.list_id WHERE l.gallery_id = ?1').bind(id),
+    ]);
+    return json({
+      gallery: await present(env, g),
+      photos: photos.results,
+      albums: albums.results,
+      picks: lists.results.map((l) => ({ ...l, photos: picks.results.filter((k) => k.list_id === l.id).map((k) => k.photo_id) })),
+    });
   }
   if (m === 'PUT') {
     const n = readGallery(await body(request));
@@ -205,9 +243,9 @@ async function galleries(request: Request, env: Env, id?: string, sub?: string) 
     const pin = same ? g.pin_enc : n.pin ? await encryptPin(env, n.pin) : null;
     await env.DB.prepare(
       `UPDATE galleries SET title = ?1, client_name = ?2, event_date = ?3, lang = ?4, pin_enc = ?5, expires_on = ?6,
-         download_mode = ?7, downloads = ?8 WHERE id = ?9`,
+         download_mode = ?7, downloads = ?8, cover_style = ?10, theme = ?11, favourites = ?12 WHERE id = ?9`,
     )
-      .bind(n.title, n.client_name, n.event_date, n.lang, pin, n.expires_on || null, n.download_mode, n.downloads, id)
+      .bind(n.title, n.client_name, n.event_date, n.lang, pin, n.expires_on || null, n.download_mode, n.downloads, id, n.cover_style, n.theme, n.favourites)
       .run();
     return json({ ok: true });
   }
@@ -221,6 +259,34 @@ async function galleries(request: Request, env: Env, id?: string, sub?: string) 
     return json({ ok: true });
   }
   throw new HttpError(405, 'method');
+}
+
+/** Photo ids from a request, as JSON for json_each. */
+const readIds = (v: unknown) => {
+  if (!Array.isArray(v) || v.length > 3000) throw new HttpError(422, 'photo');
+  return JSON.stringify(v.map((x) => str(x, 30)));
+};
+
+/** Takes the whole list in its new order. An album that is left out is removed, and its photos stay in the gallery. */
+async function saveAlbums(request: Request, env: Env, galleryId: string) {
+  const sent = (await body(request)).albums;
+  if (!Array.isArray(sent) || sent.length > 40) throw new HttpError(422, 'album');
+  const had = new Set((await env.DB.prepare('SELECT id FROM albums WHERE gallery_id = ?1').bind(galleryId).all<{ id: string }>()).results.map((r) => r.id));
+  const albums = sent.map((v) => {
+    const a = (v ?? {}) as Record<string, unknown>;
+    const name = str(a.name, 60);
+    if (!name) throw new HttpError(422, 'album');
+    const known = str(a.id, 30);
+    return { id: had.delete(known) ? known : randomId(), name };
+  });
+  await env.DB.batch([
+    ...[...had].map((id) => env.DB.prepare('DELETE FROM albums WHERE id = ?1').bind(id)),
+    ...albums.map((a, i) =>
+      env.DB.prepare('INSERT INTO albums (id, gallery_id, name, position) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (id) DO UPDATE SET name = ?3, position = ?4').bind(a.id, galleryId, a.name, i),
+    ),
+    env.DB.prepare('SELECT 1'),
+  ]);
+  return json({ albums });
 }
 
 /* ---------- photos ---------- */
@@ -239,14 +305,15 @@ async function addPhoto(request: Request, env: Env, g: Gallery) {
   };
   const crc = Number.isInteger(b.crc32) && (b.crc32 as number) >= 0 && (b.crc32 as number) <= 0xffffffff ? (b.crc32 as number) : -1;
   if (!filename || crc < 0 || !MIMES.includes(b.mime as string) || Object.values(p).some((n) => !n)) throw new HttpError(422, 'photo');
+  const album = str(b.album, 30) || null;
   const id = randomId();
   // The storage check and the insert are one statement, so parallel uploads cannot slip past the limit.
   const row = await env.DB.prepare(
-    `INSERT INTO photos (id, gallery_id, filename, mime, width, height, size_thumb, size_web, size_full, crc32, created_at)
-     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11 WHERE (SELECT bytes FROM storage WHERE id = 1) + ?7 + ?8 + ?9 <= ?12
+    `INSERT INTO photos (id, gallery_id, filename, mime, width, height, size_thumb, size_web, size_full, crc32, created_at, album_id)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, (SELECT id FROM albums WHERE id = ?13 AND gallery_id = ?2) WHERE (SELECT bytes FROM storage WHERE id = 1) + ?7 + ?8 + ?9 <= ?12
      RETURNING id`,
   )
-    .bind(id, g.id, filename, b.mime as string, p.width, p.height, p.thumb, p.web, p.full, crc, now(), limitBytes(env))
+    .bind(id, g.id, filename, b.mime as string, p.width, p.height, p.thumb, p.web, p.full, crc, now(), limitBytes(env), album)
     .first();
   if (!row) throw new HttpError(507, 'storage_full');
   return json({ id }, 201);
@@ -322,7 +389,7 @@ export async function handleAdmin(request: Request, env: Env, ctx: ExecutionCont
 
   const me = await currentUser(request, env);
   if (area === 'me' && request.method === 'GET') {
-    ctx.waitUntil(cleanup(env));
+    ctx.waitUntil(Promise.all([cleanup(env), cleanSitePhotos(env)]));
     return json({ user: me });
   }
   if (area === 'logout' && request.method === 'POST') {
@@ -331,6 +398,8 @@ export async function handleAdmin(request: Request, env: Env, ctx: ExecutionCont
   }
   if (area === 'galleries') return galleries(request, env, id, sub);
   if (area === 'photos' && id) return photos(request, env, id, sub);
+  if (area === 'content') return content(request, env, me.name, id, sub);
+  if (area === 'site-photos') return sitePhotos(request, env, id, sub);
   if (area === 'team') return team(request, env, me, id);
   throw new HttpError(404, 'not_found');
 }

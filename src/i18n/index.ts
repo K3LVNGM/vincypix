@@ -21,3 +21,8 @@ export const basePath = (pathname: string) => {
 };
 
 export const pick = <T,>(v: { en: T; sw: T }, lang: Lang): T => v[lang];
+
+/** The line under a photo: its title and place, and whether it is a sample. */
+export const caption = (p: { title: Both; place?: Both; sample?: boolean }, lang: Lang) =>
+  [p.title[lang], p.place?.[lang]].filter(Boolean).join(', ') + (p.sample ? ` (${t(lang).common.sample})` : '');
+type Both = { en: string; sw: string };

@@ -1,26 +1,26 @@
 ---
 /* Photos laid out like prints on a table: a row across a page opening, or a stack inside a card. Decoration only. */
-import { Image } from 'astro:assets';
-import { img } from '../data/photos';
+import Photo from './Photo.astro';
+import type { SitePhoto } from '../data/photos';
 
 interface Props {
-  files: string[];
+  photos: SitePhoto[];
   row?: boolean;
   class?: string;
 }
-const { files, row = false, class: extra } = Astro.props;
+const { photos, row = false, class: extra } = Astro.props;
 // Turn (degrees) and drop (percent) of each print, repeated when there are more photos.
 const lay = [[-9, 4], [6, 12], [-5, -6], [4, 9], [-2, 0], [9, -9], [-6, 8], [5, -4], [-8, 6]];
 ---
 
 <div class:list={['fan', row ? 'line' : 'stack', extra]} aria-hidden="true">
   {
-    files.map((f, i) => {
+    photos.map((p, i) => {
       const [turn, drop] = lay[i % lay.length];
-      const place = row ? `--t:${turn}deg;--d:${drop}%` : `--k:${i - (files.length - 1) / 2};--s:${files.length > 3 ? 34 : 60}px;z-index:${files.length - Math.abs(i * 2 - files.length + 1)}`;
+      const place = row ? `--t:${turn}deg;--d:${drop}%` : `--k:${i - (photos.length - 1) / 2};--s:${photos.length > 3 ? 34 : 60}px;z-index:${photos.length - Math.abs(i * 2 - photos.length + 1)}`;
       return (
         <span style={place}>
-          <Image src={img(f)} alt="" width={360} height={450} fit="cover" position="top" loading={row ? 'eager' : 'lazy'} />
+          <Photo photo={p} sizes="170px" loading={row ? 'eager' : 'lazy'} />
         </span>
       );
     })
@@ -44,6 +44,7 @@ const lay = [[-9, 4], [6, 12], [-5, -6], [4, 9], [-2, 0], [9, -9], [-6, 8], [5, 
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 0;
   }
   .line span {
     width: clamp(84px, 11vw, 168px);

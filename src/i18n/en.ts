@@ -28,6 +28,7 @@ const en = {
     seePackages: 'See packages & prices',
     learnMore: 'Learn more',
     from: 'From',
+    onRequest: 'Price on request',
     recommended: 'Recommended',
     whatsapp: 'Chat on WhatsApp',
     allWork: 'All work',
@@ -49,7 +50,7 @@ const en = {
     introMore:
       'Great photographs are waited for: the right light, the honest laugh, the lion that finally turns its head. I bring patience, so you can live the day and still keep it.',
     slider: { title: 'Faces, light and the wild', previous: 'Previous', next: 'Next', pause: 'Pause', play: 'Play' },
-    facts: { kinds: 'kinds of shoot', packages: 'packages with a price', languages: 'languages', hire: 'studio hire per hour' },
+    facts: { kinds: 'kinds of shoot', packages: 'packages with a price', languages: 'languages', hire: 'studio hire per hour', start: 'lowest price' },
     servicesLabel: 'What I photograph',
     // The last word types itself: each one in turn, stopping at the final one.
     typed: { lead: 'An Arusha photographer for', words: ['weddings', 'safaris', 'teams', 'parties', 'you'] },

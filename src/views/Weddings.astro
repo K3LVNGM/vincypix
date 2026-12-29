@@ -6,7 +6,7 @@ import Wall from '../components/Wall.astro';
 import Faq from '../components/Faq.astro';
 import Head from '../components/Head.astro';
 import { t, type Lang } from '../i18n';
-import { addOns, fmtTZS, fmtUSD } from '../data/packages';
+import { fmtTZS, fmtUSD } from '../data/packages';
 
 interface Props {
   lang: Lang;
@@ -14,10 +14,11 @@ interface Props {
 const { lang } = Astro.props;
 const d = t(lang);
 const w = d.weddings;
+const { addOns, spot } = Astro.locals.content;
 ---
 
 <BaseLayout lang={lang} title={d.nav.weddings} description={w.lead}>
-  <PageHero label={d.nav.weddings} title={w.title} lead={w.lead} photos={['gown-sage.webp', 'night-cafe.webp', 'gown-ivory.webp', 'night-river.webp', 'gown-champagne.webp']} />
+  <PageHero label={d.nav.weddings} title={w.title} lead={w.lead} photos={spot('weddings')} />
 
   <section class="panel">
     <Head title={d.common.process} />
@@ -29,21 +30,21 @@ const w = d.weddings;
   <Wall lang={lang} category="weddings" />
 
   <PackageCards lang={lang} service="weddings" title={w.packagesTitle} id="packages" />
-  <section class="panel">
+  {addOns.length > 0 && <section class="panel">
     <div class="split">
       <Head title={w.addOnsTitle} />
       <ul class="rows">
         {
-          addOns.weddings.map((a) => (
+          addOns.map((a) => (
             <li class="add">
               <span>{a.name[lang]}</span>
-              <span>{a.tzs ? `${fmtTZS(a.tzs)} (${fmtUSD(a.usd)})` : w.addOnQuote}</span>
+              <span>{a.tzs ? fmtTZS(a.tzs) + (a.usd ? ` (${fmtUSD(a.usd)})` : '') : w.addOnQuote}</span>
             </li>
           ))
         }
       </ul>
     </div>
-  </section>
+  </section>}
 
   <section class="panel"><Faq title={d.common.faq} items={w.faqs} /></section>
 </BaseLayout>

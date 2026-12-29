@@ -68,7 +68,7 @@ async function put(url: string, blob: Blob) {
   }
 }
 
-export async function uploadPhoto(galleryId: string, file: File, mode: 'high' | 'original') {
+export async function uploadPhoto(galleryId: string, file: File, mode: 'high' | 'original', album = '') {
   const p = await prepare(file, mode);
   const { id } = await api<{ id: string }>(`/api/admin/galleries/${galleryId}/photos`, 'POST', {
     filename: targetName(file, mode),
@@ -79,6 +79,7 @@ export async function uploadPhoto(galleryId: string, file: File, mode: 'high' | 
     web: p.web.size,
     full: p.full.size,
     crc32: p.crc32,
+    album,
   });
   try {
     for (const v of ['thumb', 'web', 'full'] as const) await put(`/api/admin/photos/${id}/${v}`, p[v]);
@@ -87,4 +88,58 @@ export async function uploadPhoto(galleryId: string, file: File, mode: 'high' | 
     api(`/api/admin/photos/${id}`, 'DELETE').catch(() => {}); // give the space back
     throw err;
   }
+}
+
+/* ---------- photos for the public site ---------- */
+const SITE_WIDTHS = [480, 1000, 2000];
+const blobOf = (c: HTMLCanvasElement, type: string, q: number) =>
+  new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('unreadable'))), type, q));
+
+function hasHoles(src: HTMLCanvasElement) {
+  const { data } = src.getContext('2d')!.getImageData(0, 0, src.width, src.height);
+  let clear = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 20) clear++;
+  return clear > data.length / 4 / 50; // more than 2% see-through
+}
+
+/** Makes the web sizes and sends them. Drawing the photo again also leaves out its GPS position. */
+export async function uploadSitePhoto(file: File): Promise<{ id: string; w: number; h: number; src: [number, string][]; cutout: boolean }> {
+  let bmp: ImageBitmap;
+  try {
+    bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    throw new Error('unreadable');
+  }
+  const { width, height } = bmp;
+  const draw = (w: number, paper: boolean) => {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = Math.max(1, Math.round((height / width) * w));
+    const g = c.getContext('2d', { willReadFrequently: w <= 480 })!;
+    if (paper) {
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+    }
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    return c;
+  };
+  const cutout = file.type !== 'image/jpeg' && hasHoles(draw(Math.min(width, 200), false));
+  const top = Math.min(width, SITE_WIDTHS[SITE_WIDTHS.length - 1]);
+  let widths = [...SITE_WIDTHS.filter((w) => w < top), top];
+  // Safari cannot save WebP. It gets JPEG, or PNG for a cut-out, which is heavy, so that stops at 1000 pixels.
+  const webp = (await blobOf(draw(10, true), 'image/webp', 0.8)).type === 'image/webp';
+  const type = webp ? 'image/webp' : cutout ? 'image/png' : 'image/jpeg';
+  if (type === 'image/png' && widths.length > 1) widths = widths.filter((w) => w <= 1000);
+  const blobs: [number, Blob][] = [];
+  for (const w of widths) {
+    const c = draw(w, !cutout);
+    blobs.push([w, await blobOf(c, type, 0.82)]);
+    c.width = 0; // frees memory early on phones
+  }
+  bmp.close();
+  const { id } = await api<{ id: string }>('/api/admin/site-photos', 'POST', { width, height, mime: type, sizes: blobs.map(([w, b]) => [w, b.size]) });
+  for (const [w, b] of blobs) await put(`/api/admin/site-photos/${id}/${w}`, b);
+  const { sizes } = await api<{ sizes: [number, string][] }>(`/api/admin/site-photos/${id}/ready`, 'POST', {});
+  return { id, w: width, h: height, src: sizes, cutout };
 }

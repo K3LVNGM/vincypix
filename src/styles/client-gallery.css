@@ -1,3 +1,6 @@
+html {
+  scroll-padding-top: 0;
+}
 .mark {
   font-size: 1.5rem;
   font-weight: 700;
@@ -60,15 +63,64 @@ h1 {
   top: 0;
   z-index: 5;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-block: 11px;
+  padding: 11px var(--pad);
   background: var(--white);
+}
+.do {
+  display: flex;
+  gap: 8px;
 }
 .bar .btn {
   flex: none;
+  gap: 8px;
   padding-inline: 18px;
+}
+.bar svg {
+  width: 20px;
+  fill: var(--heart);
+}
+.bar nav {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bar nav a {
+  flex: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--grey);
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.bar nav a:hover {
+  background: var(--soft);
+}
+#photos,
+#photos section {
+  scroll-margin-top: var(--bar, 72px);
+}
+@media (max-width: 559px) {
+  /* The line with the number of photos scrolls away, the buttons stay. */
+  .bar {
+    top: -36px;
+  }
+  #photos,
+  #photos section {
+    scroll-margin-top: calc(var(--bar, 110px) - 36px);
+  }
+  .do {
+    width: 100%;
+  }
+  .do .btn {
+    flex: 1;
+  }
 }
 .bar p {
   display: flex;
@@ -77,8 +129,11 @@ h1 {
   font-size: 0.97rem;
   line-height: 1.35;
 }
-#photos {
-  scroll-margin-top: 72px;
+#photos section + section {
+  margin-top: clamp(36px, 5vw, 72px);
+}
+#photos h2 {
+  padding: clamp(20px, 3vw, 40px) var(--pad) 18px;
 }
 dialog.get {
   width: min(460px, calc(100vw - 32px));
@@ -93,6 +148,10 @@ dialog.get[open] {
   display: grid;
   gap: 18px;
 }
+dialog.get form {
+  display: grid;
+  gap: 14px;
+}
 dialog::backdrop {
   background: color-mix(in srgb, var(--ink) 72%, transparent);
 }
@@ -100,8 +159,9 @@ dialog::backdrop {
   display: grid;
   gap: 8px;
 }
-.end {
-  padding-block: 40px;
+.end,
+.none {
+  padding: 40px var(--pad);
 }
 @media (min-width: 860px) {
   .cover.wide {
@@ -117,4 +177,134 @@ dialog::backdrop {
   .cover.wide h1 {
     font-size: clamp(2.6rem, 4.6vw, 5rem);
   }
+}
+
+/* Hearts */
+:root {
+  --heart: #d93a2b;
+}
+.wall > div {
+  position: relative;
+}
+.wall a {
+  display: block;
+  height: 100%;
+}
+.like {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.like svg {
+  width: 26px;
+  fill: rgb(0 0 0 / 0.28);
+  stroke: #fff;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.5));
+  transition: scale 0.15s ease;
+}
+.like:hover svg {
+  scale: 1.14;
+}
+.like:focus-visible {
+  outline-color: #fff;
+  outline-offset: -6px;
+}
+.like[aria-pressed='true'] svg {
+  fill: var(--heart);
+}
+.pswp__button--like .pswp__icn {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+.pswp__button--like .pswp__icn-shadow {
+  stroke: none;
+}
+.pswp__button--like[aria-pressed='true'] .pswp__icn {
+  fill: var(--heart);
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  max-height: 34svh;
+  overflow-y: auto;
+}
+.mini:empty,
+.parts:empty {
+  display: none;
+}
+.mini li {
+  position: relative;
+}
+.mini img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.mini button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 8px;
+  background: rgb(26 20 16 / 0.72);
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+/* Opening: the title on a full-screen photo */
+.cover.full {
+  min-height: 100svh;
+}
+.cover.full > * {
+  grid-area: 1 / 1;
+}
+.cover.full > img {
+  height: 100svh;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+.cover.full .title {
+  position: relative;
+  background: linear-gradient(rgb(20 14 10 / 0.45), transparent 30%, transparent 40%, rgb(20 14 10 / 0.8));
+  color: #fff;
+}
+.cover.full .btn {
+  background: #fff;
+  color: #2b211b;
+}
+
+/* Dark background */
+[data-theme='dark'] {
+  --white: #1a1410;
+  --grey: #2a221c;
+  --ink: #f6f1ec;
+  --mute: #b3a598;
+  --press: #e2d2bf;
+  --soft: #3a2d23;
+  --edge: #8f8176;
+  --line: #3a3029;
+  color-scheme: dark;
+}
+[data-theme='dark'] dialog::backdrop {
+  background: rgb(0 0 0 / 0.75);
+}
+[data-theme='dark'] .pswp {
+  --pswp-bg: #0f0b09;
+  --white: #fff;
 }

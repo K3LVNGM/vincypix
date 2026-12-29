@@ -23,7 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx tsc -p worker --noEmit
+      - run: npm run check
       - run: npm run build
         env:
           PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
@@ -32,6 +32,7 @@ jobs:
         with:
           name: dist
           path: dist
+          include-hidden-files: true
           retention-days: 3
 
   deploy:
@@ -57,7 +58,7 @@ jobs:
       - name: Apply D1 migrations
         run: npx wrangler d1 migrations apply vincypix-db --remote
       - name: Deploy to Cloudflare
-        run: npx wrangler deploy
+        run: npx wrangler deploy -c dist/server/wrangler.json
       # Signs staff sessions and gallery PINs. Made once, never shown, never changed.
       - name: Create the site's secret key if it is missing
         run: |

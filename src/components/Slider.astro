@@ -4,32 +4,27 @@
   Drag it, use the buttons, or let it run. Each photo opens the portfolio.
   Without JavaScript it is a plain row to swipe.
 */
-import { Image } from 'astro:assets';
 import Head from './Head.astro';
-import { img, photos } from '../data/photos';
-import { t, href, type Lang } from '../i18n';
+import Photo from './Photo.astro';
+import { hasSample } from '../data/content';
+import { caption, t, href, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
-  files: string[];
 }
-const { lang, files } = Astro.props;
+const { lang } = Astro.props;
 const d = t(lang);
 const s = d.home.slider;
-const list = files.map((f) => {
-  const p = photos.find((x) => x.file === f);
-  if (!p) throw new Error(`Slider photo is not listed in photos.ts: ${f}`);
-  return { ...p, caption: p.place ? `${p.title[lang]}, ${p.place[lang]}` : `${p.title[lang]} (${d.common.sample})` };
-});
+const list = Astro.locals.content.spot('slider');
 ---
 
-<section class="panel slider" aria-labelledby="sliderTitle">
-  <Head label={d.nav.portfolio} title={s.title} id="sliderTitle" text={list.some((p) => !p.place) ? d.common.placeholderNote : undefined} />
+{list.length > 0 && <section class="panel slider" aria-labelledby="sliderTitle">
+  <Head label={d.nav.portfolio} title={s.title} id="sliderTitle" text={hasSample(list) ? d.common.placeholderNote : undefined} />
   <div class="belt" role="group" aria-roledescription="carousel" aria-labelledby="sliderTitle">
     {
       list.map((p) => (
         <a href={href('/portfolio', lang)} draggable="false">
-          <Image src={img(p.file)} alt={p.caption} widths={[360, 600, 900]} sizes="(min-width: 760px) 300px, 46vw" draggable="false" />
+          <Photo photo={p} alt={caption(p, lang)} sizes="(min-width: 760px) 300px, 46vw" draggable="false" />
         </a>
       ))
     }
@@ -40,10 +35,13 @@ const list = files.map((f) => {
     <button type="button" class="btn quiet" data-move="1">{s.next}</button>
   </div>
   <a href={href('/portfolio', lang)} class="btn full">{d.common.viewPortfolio}</a>
-</section>
+</section>}
 
 <script>
-  const slider = document.querySelector<HTMLElement>('.slider')!;
+  const slider = document.querySelector<HTMLElement>('.slider');
+  if (slider) start(slider);
+
+  function start(slider: HTMLElement) {
   const belt = slider.querySelector<HTMLElement>('.belt')!;
   const cards = [...belt.querySelectorAll<HTMLElement>('a')];
   const playBtn = slider.querySelector<HTMLButtonElement>('[data-play]')!;
@@ -200,6 +198,7 @@ const list = files.map((f) => {
       frame = requestAnimationFrame(tick);
     }
   }).observe(belt);
+  }
 </script>
 
 <style>

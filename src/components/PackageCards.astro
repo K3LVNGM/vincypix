@@ -3,7 +3,7 @@
 import Head from './Head.astro';
 import Pack from './Pack.astro';
 import { t, type Lang } from '../i18n';
-import { packages, type ServiceKey } from '../data/packages';
+import type { ServiceKey } from '../data/packages';
 
 interface Props {
   lang: Lang;
@@ -14,16 +14,17 @@ interface Props {
 }
 const { lang, service, title, id, plain = false } = Astro.props;
 const d = t(lang);
+const list = Astro.locals.content.packages[service];
 ---
 
-<section id={id} class:list={['panel', { accent: !plain }]}>
+{list.length > 0 && <section id={id} class:list={['panel', { accent: !plain }]}>
   <Head label={plain ? d.nav.packages : d.services[service].title} title={title} text={plain ? d.services[service].text : undefined} />
   <div class="cols">
-    {packages[service].map((p) => <Pack lang={lang} service={service} pack={p} />)}
+    {list.map((p) => <Pack lang={lang} service={service} pack={p} />)}
   </div>
   <p class="small">{d.common.pricesNote}</p>
   <slot />
-</section>
+</section>}
 
 <style>
   .cols {
@@ -35,7 +36,7 @@ const d = t(lang);
   }
   @media (min-width: 940px) {
     .cols {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, max(300px, 30%)), 1fr));
     }
   }
 </style>

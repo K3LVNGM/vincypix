@@ -30,6 +30,7 @@ const sw: Dict = {
     seePackages: 'Tazama vifurushi na bei',
     learnMore: 'Soma zaidi',
     from: 'Kuanzia',
+    onRequest: 'Bei kwa maombi',
     recommended: 'Kinachopendekezwa',
     whatsapp: 'Ongea nasi WhatsApp',
     allWork: 'Kazi zote',
@@ -51,7 +52,7 @@ const sw: Dict = {
     introMore:
       'Picha nzuri husubiriwa: mwanga sahihi, kicheko cha kweli, simba anayegeuza kichwa hatimaye. Ninaleta subira, ili wewe ufurahie siku yako na bado uitunze.',
     slider: { title: 'Nyuso, mwanga na pori', previous: 'Nyuma', next: 'Mbele', pause: 'Simamisha', play: 'Endesha' },
-    facts: { kinds: 'aina za picha', packages: 'vifurushi vyenye bei', languages: 'lugha', hire: 'kukodi studio kwa saa' },
+    facts: { kinds: 'aina za picha', packages: 'vifurushi vyenye bei', languages: 'lugha', hire: 'kukodi studio kwa saa', start: 'bei ya chini zaidi' },
     servicesLabel: 'Ninachopiga picha',
     typed: { lead: 'Mpiga picha wa Arusha kwa', words: ['harusi', 'safari', 'makampuni', 'sherehe', 'ajili yako'] },
     allWorkText: 'Picha zote mahali pamoja.',

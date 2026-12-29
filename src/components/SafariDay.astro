@@ -4,9 +4,8 @@
   It plays by itself while it is on screen, and stops as soon as somebody picks an hour.
   Without JavaScript the first hour shows.
 */
-import { Image } from 'astro:assets';
 import Head from './Head.astro';
-import { img } from '../data/photos';
+import Photo from './Photo.astro';
 import { t, href, type Lang } from '../i18n';
 
 interface Props {
@@ -16,7 +15,7 @@ const { lang } = Astro.props;
 const d = t(lang);
 const h = d.home;
 // One landscape photo for each hour, in the order of `home.day` in the text files.
-const shots = ['herd.webp', 'dust.webp', 'listening.webp', 'census.webp', 'lion-gaze.webp'];
+const shots = Astro.locals.content.spot('day');
 ---
 
 <section class="panel dark day">
@@ -32,7 +31,7 @@ const shots = ['herd.webp', 'dust.webp', 'listening.webp', 'census.webp', 'lion-
       {
         h.day.map((x, i) => (
           <div class:list={['hour', { on: i === 0 }]}>
-            <Image src={img(shots[i])} alt="" widths={[600, 1000, 1600]} sizes="(min-width: 1100px) 960px, (min-width: 760px) 90vw, 60vw" />
+            <Photo photo={shots[i]} sizes="(min-width: 1100px) 960px, (min-width: 760px) 90vw, 60vw" />
             <div class="note">
               <h3>{x.t}</h3>
               <p>{x.d}</p>

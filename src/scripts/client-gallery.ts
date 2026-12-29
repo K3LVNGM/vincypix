@@ -1,8 +1,9 @@
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import 'photoswipe/style.css';
+import { splitParts } from '../data/zip-parts';
 import { api, ApiError, bytes, el, niceDate } from './dom';
 
-type Photo = { id: string; w: number; h: number; name: string; size: number };
+type Photo = { id: string; w: number; h: number; name: string; size: number; album: string | null };
 type Data = {
   title: string;
   client: string;
@@ -12,7 +13,11 @@ type Data = {
   downloads: boolean;
   cover: string | null;
   photos: Photo[];
-  parts: { count: number; bytes: number }[];
+  style: 'split' | 'full' | 'plain';
+  theme: 'light' | 'dark';
+  favourites: boolean;
+  albums: { id: string; name: string }[];
+  mine: { name: string; note: string; sent: boolean; photos: string[] } | null;
 };
 
 const words = {
@@ -24,10 +29,27 @@ const words = {
     tooMany: (m: number) => `Too many tries. Wait ${m} minutes, then try again.`,
     photos: (n: number) => (n === 1 ? '1 photo' : `${n} photos`),
     until: (d: string) => `Open until ${d}`,
-    all: 'Download all',
-    allTitle: 'Download all photos',
+    all: 'Download',
+    allTitle: 'Download photos',
     allText: 'Your photos come as ZIP files. On a phone, use Wi-Fi and open the file from your Files or Downloads app.',
-    part: (i: number, n: number) => (n > 1 ? `Part ${i} of ${n}` : 'All photos'),
+    part: (name: string, i: number, n: number) => (n > 1 ? `${name}, part ${i} of ${n}` : name),
+    everything: 'All photos',
+    others: 'More photos',
+    heart: (i: number) => `Add photo ${i} to favourites`,
+    favourites: 'Favourites',
+    getThese: 'Download these',
+    startTitle: 'Pick your favourites',
+    startText: 'Tap the heart on the photos you love. Your name tells Vincy whose choice it is.',
+    yourName: 'Your name',
+    start: 'Start picking',
+    noneYet: 'No favourites yet. Tap the heart on a photo to add it.',
+    pickedText: 'Send the list when you are done. You can still change it and send it again.',
+    note: 'Message for Vincy',
+    noteHint: 'For example: these are for the album.',
+    send: 'Send to Vincy',
+    sent: 'Sent. Vincy can see your favourites now.',
+    remove: 'Take out',
+    notSaved: 'That wasn’t saved. Check your internet, then try again.',
     close: 'Close',
     save: 'Download this photo',
     empty: 'Your photos are on their way. Come back to this link soon.',
@@ -50,10 +72,27 @@ const words = {
     tooMany: (m: number) => `Umejaribu mara nyingi. Subiri dakika ${m}, kisha ujaribu tena.`,
     photos: (n: number) => (n === 1 ? 'Picha 1' : `Picha ${n}`),
     until: (d: string) => `Iko wazi hadi ${d}`,
-    all: 'Pakua zote',
-    allTitle: 'Pakua picha zote',
+    all: 'Pakua',
+    allTitle: 'Pakua picha',
     allText: 'Picha zako zinakuja kama mafaili ya ZIP. Kwenye simu, tumia Wi-Fi kisha fungua faili kwenye app ya Files au Downloads.',
-    part: (i: number, n: number) => (n > 1 ? `Sehemu ya ${i} kati ya ${n}` : 'Picha zote'),
+    part: (name: string, i: number, n: number) => (n > 1 ? `${name}, sehemu ya ${i} kati ya ${n}` : name),
+    everything: 'Picha zote',
+    others: 'Picha zaidi',
+    heart: (i: number) => `Weka picha ${i} kwenye vipendwa`,
+    favourites: 'Vipendwa',
+    getThese: 'Pakua hizi',
+    startTitle: 'Chagua picha unazozipenda',
+    startText: 'Gusa moyo kwenye picha unazozipenda. Jina lako linamwambia Vincy nani amechagua.',
+    yourName: 'Jina lako',
+    start: 'Anza kuchagua',
+    noneYet: 'Bado hujachagua picha. Gusa moyo kwenye picha ili kuiongeza.',
+    pickedText: 'Tuma orodha ukimaliza. Bado unaweza kuibadilisha na kuituma tena.',
+    note: 'Ujumbe kwa Vincy',
+    noteHint: 'Kwa mfano: hizi ni za albamu.',
+    send: 'Mtumie Vincy',
+    sent: 'Imetumwa. Vincy anaweza kuona vipendwa vyako sasa.',
+    remove: 'Ondoa',
+    notSaved: 'Haijahifadhiwa. Angalia intaneti yako, kisha ujaribu tena.',
     close: 'Funga',
     save: 'Pakua picha hii',
     empty: 'Picha zako ziko njiani. Rudi kwenye kiungo hiki hivi karibuni.',
@@ -119,79 +158,236 @@ function lock(title: string) {
   input.focus();
 }
 
+const HEART = 'M12 20.3 4.6 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.4.5.4-.5a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z';
+function heart() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', HEART);
+  svg.append(path);
+  return svg;
+}
+
+function popup(title: string, ...body: (HTMLElement | false | null | '')[]) {
+  const d = el('dialog', { className: 'get', 'aria-label': title }, el('h2', {}, title), ...body);
+  d.addEventListener('click', (e) => e.target === d && d.close());
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  return d;
+}
+
 function show(d: Data) {
   const t = words[lang];
   document.title = `${d.title}, VincyPix`;
-  const cover = d.photos.find((p) => p.id === d.cover);
+  document.documentElement.dataset.theme = d.theme;
+  const cover = d.style !== 'plain' && d.photos.find((p) => p.id === d.cover);
   const facts = [d.client !== d.title && d.client, d.date && niceDate(d.date, lang)].filter(Boolean) as string[];
+  const number = new Map(d.photos.map((p, i) => [p.id, i + 1]));
 
-  const dialog = el(
-    'dialog',
-    { className: 'get', 'aria-labelledby': 'getTitle' },
-    el('h2', { id: 'getTitle' }, t.allTitle),
-    el('p', {}, t.allText),
-    el(
-      'div',
-      { className: 'parts' },
-      ...d.parts.map((p, i) =>
-        el(
-          'a',
-          { className: 'btn', href: `${base}/zip/${i + 1}`, download: '' },
-          `${t.part(i + 1, d.parts.length)} (${bytes(p.bytes)})`,
+  /* ---------- favourites ---------- */
+  let mine = d.mine;
+  const picked = new Set(mine?.photos ?? []);
+  const hearts = new Map<string, HTMLButtonElement>();
+  const total = el('span', {});
+  const press = (id: string) => hearts.get(id)?.setAttribute('aria-pressed', String(picked.has(id)));
+  const count = () => {
+    total.textContent = `${t.favourites} ${picked.size || ''}`.trim();
+    dispatchEvent(new Event('picked'));
+  };
+  const askName = () =>
+    new Promise<boolean>((ok) => {
+      let started = false;
+      const note = el('p', { className: 'notice bad', role: 'alert', hidden: true });
+      const input = el('input', { required: true, maxLength: 80, autocomplete: 'name' });
+      const form = el(
+        'form',
+        {
+          onsubmit: async (e: Event) => {
+            e.preventDefault();
+            try {
+              await api(`${base}/picks/start`, 'POST', { name: input.value });
+              mine = { name: input.value, note: '', sent: false, photos: [] };
+              started = true;
+              box.close();
+            } catch {
+              note.textContent = t.notSaved;
+              note.hidden = false;
+            }
+          },
+        },
+        el('label', { className: 'field' }, el('span', {}, t.yourName), input),
+        note,
+        el('button', { className: 'btn', type: 'submit' }, t.start),
+      );
+      const box = popup(t.startTitle, el('p', {}, t.startText), form);
+      box.addEventListener('close', () => ok(started));
+    });
+  const toggle = async (id: string) => {
+    if (!mine && !(await askName())) return;
+    const on = !picked.has(id);
+    const set = (yes: boolean) => {
+      yes ? picked.add(id) : picked.delete(id);
+      press(id);
+      count();
+    };
+    set(on);
+    try {
+      await api(`${base}/picks/set`, 'POST', { photo: id, on });
+    } catch {
+      set(!on);
+      popup(t.favourites, el('p', {}, t.notSaved), el('button', { className: 'btn quiet', type: 'button', onclick: (e: Event) => (e.target as HTMLElement).closest('dialog')!.close() }, t.close));
+    }
+  };
+  const showPicks = () => {
+    const list = el('ul', { className: 'mini' });
+    const files = el('div', { className: 'parts' });
+    const text = el('p', {});
+    const send = el('button', { className: 'btn', type: 'submit' }, t.send);
+    const draw = () => {
+      const chosen = d.photos.filter((p) => picked.has(p.id));
+      text.textContent = chosen.length ? t.pickedText : t.noneYet;
+      send.disabled = !chosen.length;
+      list.replaceChildren(
+        ...chosen.map((p) =>
+          el('li', {}, el('img', { src: `${base}/img/${p.id}/thumb`, alt: t.photo(number.get(p.id)!, d.photos.length) }), el('button', { type: 'button', 'aria-label': `${t.remove}: ${t.photo(number.get(p.id)!, d.photos.length)}`, onclick: () => toggle(p.id) }, '×')),
         ),
-      ),
-    ),
-    el('button', { className: 'btn quiet', type: 'button', onclick: () => dialog.close() }, t.close),
-  );
-  dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+      );
+      files.replaceChildren(...(d.downloads ? links('picks', t.getThese, chosen, 'btn quiet') : []));
+    };
+    const note = el('textarea', { rows: 2, maxLength: 1000, value: mine?.note ?? '', placeholder: t.noteHint });
+    const said = el('p', { className: 'notice', role: 'status', hidden: true });
+    const form = el(
+      'form',
+      {
+        onsubmit: async (e: Event) => {
+          e.preventDefault();
+          send.disabled = true;
+          try {
+            await api(`${base}/picks/send`, 'POST', { note: note.value });
+            mine!.note = note.value;
+            said.textContent = t.sent;
+          } catch {
+            said.textContent = t.notSaved;
+          }
+          said.hidden = false;
+          send.disabled = false;
+        },
+      },
+      el('label', { className: 'field' }, el('span', {}, t.note), note),
+      said,
+      send,
+    );
+    const box = popup(t.favourites, text, list, mine && form, files, el('button', { className: 'btn quiet', type: 'button', onclick: () => box.close() }, t.close));
+    draw();
+    addEventListener('picked', draw);
+    box.addEventListener('close', () => removeEventListener('picked', draw));
+  };
 
-  const wall = el(
-    'div',
-    { className: 'wall', id: 'photos' },
-    ...d.photos.map((p, i) =>
+  /* ---------- downloads ---------- */
+  const links = (what: string, name: string, photos: Photo[], look = 'btn') => {
+    const parts = splitParts(photos);
+    return parts.map((part, i) =>
+      el('a', { className: look, href: `${base}/zip/${what}/${i + 1}`, download: '' }, `${t.part(name, i + 1, parts.length)} (${bytes(part.reduce((n, p) => n + p.size, 0))})`),
+    );
+  };
+  const showDownloads = () => {
+    const box = popup(
+      t.allTitle,
+      el('p', {}, t.allText),
+      el('div', { className: 'parts' }, ...links('all', t.everything, d.photos), ...albums.filter((a) => a.id).flatMap((a) => links(a.id, a.name, a.photos, 'btn quiet'))),
+      el('button', { className: 'btn quiet', type: 'button', onclick: () => box.close() }, t.close),
+    );
+  };
+
+  /* ---------- the photos, album by album ---------- */
+  const albums = d.albums.map((a) => ({ ...a, photos: d.photos.filter((p) => p.album === a.id) })).filter((a) => a.photos.length);
+  const loose = d.photos.filter((p) => !albums.some((a) => a.id === p.album));
+  if (loose.length) albums.push({ id: '', name: albums.length ? t.others : '', photos: loose });
+  const item = (p: Photo) => {
+    const n = number.get(p.id)!;
+    const s = Math.min(1, 2048 / Math.max(p.w, p.h));
+    const like =
+      d.favourites && el('button', { type: 'button', className: 'like', 'aria-label': t.heart(n), 'aria-pressed': String(picked.has(p.id)), onclick: () => toggle(p.id) }, heart());
+    if (like) hearts.set(p.id, like);
+    return el(
+      'div',
+      { style: `--r:${(p.w / p.h).toFixed(4)}` },
       el(
         'a',
-        {
-          href: `${base}/img/${p.id}/web`,
-          style: `--r:${(p.w / p.h).toFixed(4)}`,
-          'data-pswp-width': Math.round(Math.min(1, 2048 / Math.max(p.w, p.h)) * p.w),
-          'data-pswp-height': Math.round(Math.min(1, 2048 / Math.max(p.w, p.h)) * p.h),
-          'data-id': p.id,
-          target: '_blank',
-        },
-        el('img', { src: `${base}/img/${p.id}/thumb`, alt: t.photo(i + 1, d.photos.length), loading: i < 8 ? 'eager' : 'lazy', decoding: 'async' }),
+        { href: `${base}/img/${p.id}/web`, 'data-pswp-width': Math.round(s * p.w), 'data-pswp-height': Math.round(s * p.h), 'data-id': p.id, target: '_blank' },
+        el('img', { src: `${base}/img/${p.id}/thumb`, alt: t.photo(n, d.photos.length), loading: n < 9 ? 'eager' : 'lazy', decoding: 'async' }),
       ),
-    ),
+      like,
+    );
+  };
+  const photos = el(
+    'div',
+    { id: 'photos' },
+    ...albums.map((a, i) => el('section', { id: `album-${i + 1}` }, a.name && el('h2', {}, a.name), el('div', { className: 'wall' }, ...a.photos.map(item)))),
   );
 
   app.replaceChildren(
     el(
       'section',
-      { className: `cover ${cover ? (cover.h > cover.w ? 'tall' : 'wide') : ''}` },
+      { className: `cover ${cover ? (d.style === 'full' ? 'full' : cover.h > cover.w ? 'tall' : 'wide') : ''}` },
+      cover && d.style === 'full' && el('img', { src: `${base}/img/${cover.id}/web`, alt: '', width: cover.w, height: cover.h }),
       el(
         'div',
         { className: 'title' },
         mark(),
         el('div', {}, el('h1', {}, d.title), ...facts.map((f) => el('p', { className: 'lead' }, f)), d.photos.length > 0 && el('a', { className: 'btn', href: '#photos' }, t.see)),
       ),
-      cover && el('img', { src: `${base}/img/${cover.id}/web`, alt: '', width: cover.w, height: cover.h }),
+      cover && d.style !== 'full' && el('img', { src: `${base}/img/${cover.id}/web`, alt: '', width: cover.w, height: cover.h }),
     ),
     d.photos.length
       ? el(
           'div',
-          { className: 'bar wrap' },
+          { className: 'bar' },
           el('p', {}, el('b', {}, t.photos(d.photos.length)), d.expires && el('span', {}, t.until(niceDate(d.expires, lang)))),
-          d.downloads && el('button', { className: 'btn', type: 'button', onclick: () => dialog.showModal() }, t.all),
+          el(
+            'div',
+            { className: 'do' },
+            d.favourites && el('button', { className: 'btn quiet', type: 'button', onclick: showPicks }, heart(), total),
+            d.downloads && el('button', { className: 'btn', type: 'button', onclick: showDownloads }, t.all),
+          ),
+          albums.length > 1 && el('nav', {}, ...albums.map((a, i) => el('a', { href: `#album-${i + 1}` }, a.name))),
         )
-      : el('p', { className: 'wrap section lead' }, t.empty),
-    wall,
-    dialog,
-    el('footer', { className: 'wrap end' }, mark()),
+      : el('p', { className: 'none lead' }, t.empty),
+    photos,
+    el('footer', { className: 'end' }, mark()),
   );
+  count();
+  // The bar has one to three rows. Links to an album stop right under it.
+  const bar = app.querySelector<HTMLElement>('.bar');
+  if (bar) new ResizeObserver(() => photos.style.setProperty('--bar', `${bar.offsetHeight}px`)).observe(bar);
 
-  const box = new PhotoSwipeLightbox({ gallery: wall, children: 'a', pswpModule: () => import('photoswipe'), bgOpacity: 1 });
-  if (d.downloads) {
-    box.on('uiRegister', () => {
+  const box = new PhotoSwipeLightbox({ gallery: photos, children: 'a[data-id]', pswpModule: () => import('photoswipe'), bgOpacity: 1 });
+  const here = () => box.pswp?.currSlide?.data.element?.dataset.id ?? '';
+  box.on('uiRegister', () => {
+    if (d.favourites)
+      box.pswp!.ui!.registerElement({
+        name: 'like',
+        order: 7,
+        isButton: true,
+        tagName: 'button',
+        title: t.favourites,
+        html: { isCustomSVG: true, inner: `<path d="${HEART}" transform="translate(4 4)" id="pswp__icn-like"/>`, outlineID: 'pswp__icn-like' },
+        onInit: (node) => {
+          const set = () => node.setAttribute('aria-pressed', String(picked.has(here())));
+          box.pswp!.on('change', set);
+          addEventListener('picked', set);
+          box.pswp!.on('destroy', () => removeEventListener('picked', set));
+        },
+        onClick: async () => {
+          const id = here();
+          // The question for a name cannot be typed in under the viewer, so close that first.
+          if (!mine) box.pswp!.close();
+          await toggle(id);
+        },
+      });
+    if (d.downloads)
       box.pswp!.ui!.registerElement({
         name: 'save',
         order: 8,
@@ -206,12 +402,11 @@ function show(d: Data) {
         onInit: (node) => {
           node.setAttribute('download', '');
           box.pswp!.on('change', () => {
-            (node as HTMLAnchorElement).href = `${base}/photo/${box.pswp!.currSlide?.data.element?.dataset.id}`;
+            (node as HTMLAnchorElement).href = `${base}/photo/${here()}`;
           });
         },
       });
-    });
-  }
+  });
   box.init();
 }
 

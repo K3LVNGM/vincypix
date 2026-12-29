@@ -3,8 +3,7 @@
   Home page opening: Vincy in front of his own name, with prints floating behind him.
   Drag anywhere on the panel to push the prints around. They glide in, then rest until touched.
 */
-import { Image } from 'astro:assets';
-import { img, vincy } from '../data/photos';
+import Photo from './Photo.astro';
 import { site } from '../data/site';
 import { t, href, type Lang } from '../i18n';
 
@@ -13,42 +12,48 @@ interface Props {
 }
 const { lang } = Astro.props;
 const d = t(lang);
-// Photo, left and top (percent of the floating sheet), width (percent of 1000px), how close it feels,
+// For each print: left and top (percent of the floating sheet), width (percent of 1000px), how close it feels,
 // and how strongly it shows: photos on white are held back so that text over them stays readable.
-const prints = [
-  ['gown-ivory.webp', 3, 9, 13, 1, 0.36],
-  ['lion-gaze.webp', 19, 40, 16, 0.7, 0.75],
-  ['night-cafe.webp', 34, 2, 11, 0.85, 0.65],
-  ['corp-profile.webp', 6, 66, 12, 0.8, 0.5],
-  ['elephant-portrait.jpg', 47, 26, 12, 0.6, 0.55],
-  ['night-umbrella.webp', 61, 6, 13, 1, 0.55],
-  ['gown-sage.webp', 71, 44, 13, 0.75, 0.36],
-  ['herd.webp', 80, 14, 16, 0.65, 0.5],
-  ['night-lamp.webp', 88, 62, 12, 1, 0.65],
-  ['gown-champagne.webp', 31, 74, 12, 0.95, 0.36],
-  ['corp-back.webp', 57, 72, 12, 0.7, 0.4],
+const places = [
+  [3, 9, 13, 1, 0.36],
+  [19, 40, 16, 0.7, 0.75],
+  [34, 2, 11, 0.85, 0.65],
+  [6, 66, 12, 0.8, 0.5],
+  [47, 26, 12, 0.6, 0.55],
+  [61, 6, 13, 1, 0.55],
+  [71, 44, 13, 0.75, 0.36],
+  [80, 14, 16, 0.65, 0.5],
+  [88, 62, 12, 1, 0.65],
+  [31, 74, 12, 0.95, 0.36],
+  [57, 72, 12, 0.7, 0.4],
 ] as const;
+const { spot } = Astro.locals.content;
+const photos = spot('prints');
+const vincy = spot('cutout')[0];
 ---
 
 <section class="panel dark big">
   <div class="sheet" aria-hidden="true">
     {
-      prints.map(([f, x, y, w, near, show]) => (
+      photos.map((p, i) => {
+        const [x, y, w, near, show] = places[i];
+        return (
         <span style={`left:${x}%;top:${y}%;--w:${w};--show:${show}`} data-near={near}>
-          <Image src={img(f)} alt="" width={320} loading="eager" draggable="false" />
+          <Photo photo={p} sizes="160px" loading="eager" draggable="false" />
         </span>
-      ))
+        );
+      })
     }
   </div>
   <div class="stage">
     <p class="hello">{d.home.hello}</p>
     <h1>{site.photographer}</h1>
-    {vincy.cutout && (
-      <Image src={img(vincy.cutout)} alt={vincy.cutoutIsSample ? d.home.portraitSampleAlt : d.home.portraitAlt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 760px) 50vw, 100vw" quality={85} loading="eager" fetchpriority="high" draggable="false" />
+    {vincy && (
+      <Photo photo={vincy} alt={vincy.sample ? d.home.portraitSampleAlt : d.home.portraitAlt} sizes="(min-width: 760px) 50vw, 100vw" loading="eager" fetchpriority="high" draggable="false" />
     )}
   </div>
   <div class="say">
-    {vincy.cutout && vincy.cutoutIsSample && <p class="tag">{d.home.portraitSample}</p>}
+    {vincy?.sample && <p class="tag">{d.home.portraitSample}</p>}
     <p class="line">{d.home.heroLine}</p>
     <a href={href('/contact', lang)} class="btn">{d.nav.book}</a>
   </div>

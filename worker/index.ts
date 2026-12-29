@@ -1,14 +1,17 @@
 /// <reference types="@cloudflare/workers-types" />
 /**
  * VincyPix Worker
- * - Serves the static Astro build (ASSETS binding).
+ * - Draws the public pages with Astro, from the packages and photos saved in /admin.
+ * - Serves the photos uploaded for those pages at /media.
  * - POST /api/enquiry: verifies Turnstile, stores the enquiry in D1,
  *   emails Vincy (and an auto-reply to the client) through Resend when configured.
  */
 
+import { handle } from '@astrojs/cloudflare/handler';
 import { handleAdmin } from './admin';
 import { handleClient } from './client';
-import { HttpError, json, str, type Env } from './lib';
+import { readDocs, serveMedia } from './content';
+import { HttpError, json, sha256, str, type Env } from './lib';
 
 const SERVICES = ['weddings', 'safari', 'corporate', 'events', 'studio', 'other'] as const;
 const MAX = { name: 120, email: 200, phone: 40, text: 200, message: 4000 };
@@ -168,6 +171,36 @@ async function appPage(request: Request, env: Env, path: string) {
   return out;
 }
 
+/**
+ * A public page. Drawing one takes a few milliseconds, so each server keeps what it drew
+ * until something is saved in /admin.
+ */
+let drawn = { stamp: '', pages: new Map<string, { html: string; etag: string }>() };
+async function page(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const draw = () => handle(request as never, env as never, ctx) as unknown as Promise<Response>;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return draw();
+  const { stamp } = await readDocs(env);
+  if (drawn.stamp !== stamp) drawn = { stamp, pages: new Map() };
+  const { pages } = drawn;
+  const path = new URL(request.url).pathname;
+  let hit = pages.get(path);
+  if (!hit) {
+    const res = await draw();
+    if (res.status !== 200 || request.method === 'HEAD' || !res.headers.get('content-type')?.startsWith('text/html')) return res;
+    const html = await res.text();
+    hit = { html, etag: `"${await sha256(html)}"` };
+    pages.set(path, hit);
+  }
+  const headers = {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'public, max-age=0, must-revalidate',
+    'x-content-type-options': 'nosniff',
+    etag: hit.etag,
+  };
+  const same = request.headers.get('if-none-match')?.replace(/^W\//, '') === hit.etag;
+  return same ? new Response(null, { status: 304, headers }) : new Response(hit.html, { headers });
+}
+
 async function api(request: Request, env: Env, ctx: ExecutionContext, path: string[]) {
   try {
     if (path[0] === 'enquiry') return await handleEnquiry(request, env, ctx);
@@ -187,6 +220,7 @@ export default {
     if (parts[0] === 'api') return api(request, env, ctx, parts.slice(1));
     if (parts[0] === 'g' && parts.length === 2) return appPage(request, env, '/g/');
     if (parts[0] === 'admin' && parts.length === 1) return appPage(request, env, '/admin/');
-    return env.ASSETS.fetch(request);
+    if (parts[0] === 'media' && parts.length === 3) return serveMedia(env, parts[1], parts[2]);
+    return page(request, env, ctx);
   },
 } satisfies ExportedHandler<Env>;
