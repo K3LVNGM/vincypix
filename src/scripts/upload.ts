@@ -84,6 +84,7 @@ export async function uploadPhoto(galleryId: string, file: File, mode: 'high' | 
   try {
     for (const v of ['thumb', 'web', 'full'] as const) await put(`/api/admin/photos/${id}/${v}`, p[v]);
     await api(`/api/admin/photos/${id}/ready`, 'POST', {});
+    return id;
   } catch (err) {
     api(`/api/admin/photos/${id}`, 'DELETE').catch(() => {}); // give the space back
     throw err;

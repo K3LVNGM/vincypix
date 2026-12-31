@@ -2,6 +2,7 @@
 import { api, bytes, el, niceDate } from '../dom';
 import { targetName, uploadPhoto } from '../upload';
 import { cancel, confirmDelete, copy, explain, field, form, modal, redraw, select, shell, toast } from './ui';
+import { makeSample, SAMPLE } from './sample';
 import { dropBox } from './uploads';
 
 type Gallery = {
@@ -33,12 +34,37 @@ type Picks = { id: string; name: string; note: string; sent_at: number | null; u
 const state = (g: Gallery) =>
   g.expired ? 'Closed' : !g.photo_count ? 'No photos yet' : g.expires_on ? `Open until ${niceDate(g.expires_on)}` : 'Open, no closing date';
 
+/** Asks first, because the photos go too. */
+const askDelete = (g: Gallery, photos: number, done: () => unknown) =>
+  confirmDelete(
+    `Delete ${g.title}?`,
+    photos
+      ? `The gallery and its ${photos === 1 ? 'photo' : `${photos} photos`} will be deleted for good, and the client’s link stops working. Make sure you have your own copies first. This can’t be undone.`
+      : 'It has no photos yet. The client’s link stops working. This can’t be undone.',
+    'Delete gallery',
+    async () => {
+      await api(`/api/admin/galleries/${g.id}`, 'DELETE');
+      await done();
+      toast('Gallery deleted');
+    },
+  );
+
 export async function listView() {
   const d = await api<{ galleries: Gallery[]; used: number; limit: number }>('/api/admin/galleries');
   const share = Math.min(100, (d.used / d.limit) * 100);
   shell(
     'galleries',
-    el('div', { className: 'head' }, el('h1', {}, 'Client galleries'), el('button', { className: 'btn', type: 'button', onclick: () => editGallery() }, 'New gallery')),
+    el(
+      'div',
+      { className: 'head' },
+      el('h1', {}, 'Client galleries'),
+      el(
+        'div',
+        { className: 'btns' },
+        el('button', { className: 'btn', type: 'button', onclick: () => editGallery() }, 'New gallery'),
+        d.galleries.some((g) => g.title === SAMPLE) ? null : el('button', { className: 'btn quiet', type: 'button', onclick: makeSample }, 'Make a sample gallery'),
+      ),
+    ),
     el(
       'div',
       { className: 'storage' },
@@ -61,6 +87,7 @@ export async function listView() {
                 el('span', { className: 'name' }, el('b', {}, g.title), el('span', {}, state(g)), g.sent_lists ? el('span', { className: 'got' }, g.sent_lists === 1 ? 'Favourites received' : `${g.sent_lists} lists of favourites received`) : null),
                 el('span', { className: 'num' }, g.photo_count ? `${g.photo_count === 1 ? '1 photo' : `${g.photo_count} photos`}, ${bytes(g.bytes)}` : ''),
               ),
+              el('button', { className: 'textbtn', type: 'button', 'aria-label': `Delete ${g.title}`, onclick: () => askDelete(g, g.photo_count, () => redraw(listView)) }, 'Delete'),
             ),
           ),
         )
@@ -436,17 +463,7 @@ export async function galleryView(id: string) {
         {
           className: 'btn quiet',
           type: 'button',
-          onclick: () =>
-            confirmDelete(
-              `Delete ${g.title}?`,
-              `The gallery and its ${photos.length} photos will be deleted for good. Make sure you have your own copies first. This can’t be undone.`,
-              'Delete gallery',
-              async () => {
-                await api(`/api/admin/galleries/${g.id}`, 'DELETE');
-                location.hash = '#/';
-                toast('Gallery deleted');
-              },
-            ),
+          onclick: () => askDelete(g, photos.length, () => (location.hash = '#/')),
         },
         'Delete gallery',
       ),
