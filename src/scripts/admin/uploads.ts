@@ -10,7 +10,7 @@ type Options = {
   skip?: (file: File) => boolean;
   /** Asks something first. Nothing is sent when it gives false. */
   before?: (files: File[]) => Promise<boolean>;
-  send: (file: File) => Promise<void>;
+  send: (file: File) => Promise<unknown>;
   /** Runs once at the end, also when some files failed. */
   after: (added: number, skipped: number) => Promise<void>;
 };
