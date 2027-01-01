@@ -12,7 +12,7 @@ import { handleAdmin } from './admin';
 import { adminApp, galleryApp } from './apps';
 import { handleClient } from './client';
 import { readDocs, serveMedia } from './content';
-import { HttpError, json, sha256, str, type Env } from './lib';
+import { clientIp, HttpError, json, limit, sha256, str, type Env } from './lib';
 
 const SERVICES = ['weddings', 'safari', 'corporate', 'events', 'studio', 'other'] as const;
 const MAX = { name: 120, email: 200, phone: 40, text: 200, message: 4000 };
@@ -95,6 +95,8 @@ async function handleEnquiry(request: Request, env: Env, ctx: ExecutionContext) 
   if (str(form.get('company_website'), 200)) return json({ ok: true });
 
   const ip = request.headers.get('CF-Connecting-IP');
+  // Each enquiry can send an email to any address typed in, so one IP gets a limited number per hour.
+  await limit(env, `enquiry:${clientIp(request)}`, 20, 3600);
   if (!(await verifyTurnstile(env, str(form.get('cf-turnstile-response'), 2048), ip))) {
     return json({ ok: false, error: 'captcha' }, 400);
   }
