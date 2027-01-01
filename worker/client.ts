@@ -91,7 +91,8 @@ export async function handleClient(request: Request, env: Env, ctx: ExecutionCon
     const who = `pin:${g.id}:${clientIp(request)}`;
     await limit(env, who, 8, 900);
     await limit(env, `pin:${g.id}`, 60, 3600);
-    if (!safeEqual(pin, await decryptPin(env, g.pin_enc))) throw new HttpError(401, 'wrong_pin');
+    // Compare equal-length digests, so the time taken never hints at the PIN's length.
+    if (!safeEqual(await sha256(pin), await sha256(await decryptPin(env, g.pin_enc)))) throw new HttpError(401, 'wrong_pin');
     await clearLimit(env, who);
     const exp = Math.floor(Date.now() / 1000) + REMEMBER;
     return json({ ok: true }, 200, {
