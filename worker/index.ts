@@ -215,6 +215,8 @@ async function page(request: Request, env: Env, ctx: ExecutionContext): Promise<
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'public, max-age=0, must-revalidate',
     'x-content-type-options': 'nosniff',
+    'x-frame-options': 'SAMEORIGIN',
+    'referrer-policy': 'strict-origin-when-cross-origin',
     etag: hit.etag,
   };
   if (lost) return new Response(hit.html, { status: 404, headers });
