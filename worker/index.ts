@@ -9,6 +9,7 @@
 
 import { handle } from '@astrojs/cloudflare/handler';
 import { handleAdmin } from './admin';
+import { adminApp, galleryApp } from './apps';
 import { handleClient } from './client';
 import { readDocs, serveMedia } from './content';
 import { HttpError, json, sha256, str, type Env } from './lib';
@@ -166,7 +167,7 @@ async function appPage(request: Request, env: Env, path: string) {
   out.headers.set('cache-control', 'no-cache');
   out.headers.set(
     'content-security-policy',
-    "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   );
   return out;
 }
@@ -236,7 +237,16 @@ export default {
   async fetch(request, env, ctx): Promise<Response> {
     const parts = new URL(request.url).pathname.split('/').filter(Boolean);
     if (parts[0] === 'api') return api(request, env, ctx, parts.slice(1));
-    if (parts[0] === 'g' && parts.length === 2) return appPage(request, env, '/g/');
+    if (parts[0] === 'g' && parts.length === 2) {
+      const res = await appPage(request, env, '/g/');
+      if (!/^[a-z0-9-]{3,90}$/.test(parts[1])) return res;
+      // Every gallery installs under its own name.
+      const link = `<link rel="manifest" href="/g/${parts[1]}/app.webmanifest">`;
+      return new HTMLRewriter().on('head', { element: (e) => void e.append(link, { html: true }) }).transform(res);
+    }
+    if (parts[0] === 'g' && parts.length === 3 && parts[2] === 'app.webmanifest')
+      return galleryApp(env, parts[1]).catch((err) => (err instanceof HttpError ? json({ ok: false, error: err.code }, err.status) : Promise.reject(err)));
+    if (parts[0] === 'admin' && parts[1] === 'app.webmanifest') return adminApp();
     if (parts[0] === 'admin' && parts.length === 1) return appPage(request, env, '/admin/');
     if (parts[0] === 'media' && parts.length === 3) return serveMedia(env, parts[1], parts[2]);
     return page(request, env, ctx);

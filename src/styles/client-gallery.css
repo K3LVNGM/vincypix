@@ -418,6 +418,64 @@ dialog::backdrop {
   --white: #fff;
 }
 
+/* Installing the gallery as an app */
+.keep {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  margin: clamp(40px, 6vw, 88px) var(--gutter) 0;
+  padding: clamp(24px, 4vw, 56px) calc(var(--pad) - var(--gutter) + 8px);
+  border-radius: var(--round);
+  background: var(--soft);
+}
+.keep p {
+  max-width: 34rem;
+}
+.keep .btn {
+  margin-top: 8px;
+}
+@media (max-width: 759px) {
+  .keep .btn {
+    width: 100%;
+  }
+}
+.link.get-app {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--press);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.installed .get-app {
+  display: none !important;
+}
+.steps {
+  display: grid;
+  gap: 10px;
+  padding-left: 1.3em;
+  list-style: decimal;
+}
+.no-net {
+  position: fixed;
+  inset: auto 12px calc(12px + env(safe-area-inset-bottom));
+  z-index: 6;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.no-net:empty {
+  display: none;
+}
+
 /* ---------- Movement ---------- */
 .flying,
 .burst {

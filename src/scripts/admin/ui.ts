@@ -1,5 +1,6 @@
 /** Building blocks shared by every part of the dashboard. */
 import { ApiError, el } from '../dom';
+import { install, type Device } from '../install';
 
 export type User = { id: string; name: string; email: string; role: 'owner' | 'member' };
 export const app = document.getElementById('app')!;
@@ -111,6 +112,13 @@ export async function copy(text: string, done: string) {
 export const door = (...children: HTMLElement[]) =>
   app.replaceChildren(el('main', { className: 'door' }, el('a', { href: '/', className: 'mark' }, 'VincyPix'), el('div', {}, ...children)));
 
+const STEPS: Record<Device, string[]> = {
+  apple: ['Tap the Share button in Safari. It can sit under the three dots.', 'Choose Add to Home Screen.', 'Tap Add. The app may ask you to sign in once.'],
+  android: ['Open the browser menu, the three dots at the top.', 'Choose Install app or Add to Home screen.', 'Tap Install.'],
+  computer: ['In Chrome or Edge, click the install icon at the end of the address bar.', 'In Safari on a Mac, choose File, then Add to Dock.'],
+};
+const explainInstall = (on: Device) => modal('Install the admin app', el('ol', { className: 'steps' }, ...STEPS[on].map((s) => el('li', {}, s))), el('div', { className: 'btns' }, cancel('Close')));
+
 const AREAS = [
   ['galleries', '#/', 'Galleries'],
   ['photos', '#/photos', 'Photos'],
@@ -124,7 +132,12 @@ export function shell(area: (typeof AREAS)[number][0], ...content: (HTMLElement 
       { className: 'top' },
       el('a', { href: '#/', className: 'mark' }, 'VincyPix'),
       el('nav', { 'aria-label': 'Dashboard' }, ...AREAS.map(([id, href, name]) => el('a', { href, 'aria-current': id === area ? 'page' : null }, name))),
-      el('button', { type: 'button', onclick: () => dispatchEvent(new Event('signout')) }, 'Sign out'),
+      el(
+        'div',
+        { className: 'me' },
+        el('button', { type: 'button', className: 'get-app', onclick: () => install(explainInstall) }, 'Install app'),
+        el('button', { type: 'button', onclick: () => dispatchEvent(new Event('signout')) }, 'Sign out'),
+      ),
     ),
     el('main', { className: 'page' }, ...content),
   );
