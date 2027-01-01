@@ -25,6 +25,9 @@ const altSw = new URL(href(path, 'sw'), Astro.site).href;
 const prices = Object.values(Astro.locals.content.packages).flat().map((p) => p.tzs).filter(Boolean);
 const ogImage = image ? new URL(image, Astro.site).href : new URL('/og.jpg', Astro.site).href;
 
+// Package names come from /admin, so `<` is escaped: a name can never close the script tag.
+const ldJson = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
+
 const business = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
@@ -66,8 +69,8 @@ const business = {
     <meta property="og:locale" content={lang === 'sw' ? 'sw_TZ' : 'en_GB'} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <script type="application/ld+json" set:html={JSON.stringify(business)} />
-    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    <script type="application/ld+json" set:html={ldJson(business)} />
+    {schema && <script type="application/ld+json" set:html={ldJson(schema)} />}
   </head>
   <body class="site">
     <a href="#main" class="skip btn">{d.nav.skip}</a>

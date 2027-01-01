@@ -112,7 +112,8 @@ const labels = {
       const svc = (form.querySelector('input[name=service]:checked') as HTMLInputElement)?.value;
       const opts = P[svc] || [];
       pkgField.hidden = !opts.length;
-      sel.innerHTML = `<option value="">${L.none}</option>` + opts.map((o) => `<option value="${o.id}">${o.label}</option>`).join('');
+      // Package names come from /admin: add them as text, never as HTML.
+      sel.replaceChildren(new Option(L.none, ''), ...opts.map((o) => new Option(o.label, o.id)));
       if (wantPkg) sel.value = wantPkg;
       loc.textContent = svc === 'safari' ? L.locationSafari : L.location;
       grp.textContent = svc === 'safari' ? L.groupSafari : svc === 'corporate' ? L.groupCorporate : L.group;
