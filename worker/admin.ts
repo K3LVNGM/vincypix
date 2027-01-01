@@ -79,7 +79,8 @@ async function acceptInvite(request: Request, env: Env) {
   if (!id) {
     email = str(b.email, 200).toLowerCase();
     name = str(b.name, 80);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(422, 'email');
+    // Refuse addresses that Unicode normalization would change, so two look-alike spellings cannot both sign up.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email !== email.normalize('NFKC')) throw new HttpError(422, 'email');
     if (!name) throw new HttpError(422, 'name');
     if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?1').bind(email).first()) throw new HttpError(409, 'email_used');
   }
