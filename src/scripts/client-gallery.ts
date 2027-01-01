@@ -1,3 +1,4 @@
+import { install, startWorker, type Device } from './install';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import 'photoswipe/style.css';
 import { splitParts } from '../data/zip-parts';
@@ -21,6 +22,8 @@ type Data = {
   favourites: boolean;
   albums: { id: string; name: string }[];
   mine: { name: string; note: string; sent: boolean; photos: string[] } | null;
+  /** Set by app-sw.js when there is no connection and this is the copy on the device. */
+  saved?: boolean;
 };
 
 const words = {
@@ -71,6 +74,15 @@ const words = {
     next: 'Next photo',
     previous: 'Previous photo',
     tapTwice: 'Tap a photo twice to add it to your favourites',
+    appTitle: 'Keep this gallery as an app',
+    appText: 'It opens from your home screen, and the photos you have looked at show without internet.',
+    appGet: 'Install the app',
+    steps: {
+      apple: ['Tap the Share button in Safari. It can sit under the three dots.', 'Choose Add to Home Screen.', 'Tap Add. If your gallery has a PIN, the app may ask for it again.'],
+      android: ['Open the browser menu, the three dots at the top.', 'Choose Install app or Add to Home screen.', 'Tap Install.'],
+      computer: ['In Chrome or Edge, click the install icon at the end of the address bar.', 'In Safari on a Mac, choose File, then Add to Dock.'],
+    } satisfies Record<Device, string[]>,
+    noNet: 'No internet. These are the photos saved on this device.',
     photo: (i: number, n: number) => `Photo ${i} of ${n}`,
   },
   sw: {
@@ -120,6 +132,15 @@ const words = {
     next: 'Picha inayofuata',
     previous: 'Picha iliyotangulia',
     tapTwice: 'Gusa picha mara mbili kuiweka kwenye vipendwa',
+    appTitle: 'Weka albamu hii kama app',
+    appText: 'Inafunguka kutoka skrini ya mwanzo, na picha ulizokwisha kuangalia zinaonekana hata bila intaneti.',
+    appGet: 'Weka app',
+    steps: {
+      apple: ['Gusa kitufe cha Share kwenye Safari. Kinaweza kuwa chini ya nukta tatu.', 'Chagua Add to Home Screen.', 'Gusa Add. Kama albamu ina PIN, app inaweza kuiomba tena.'],
+      android: ['Fungua menyu ya kivinjari, nukta tatu juu.', 'Chagua Install app au Add to Home screen.', 'Gusa Install.'],
+      computer: ['Kwenye Chrome au Edge, bofya alama ya kusakinisha mwishoni mwa sehemu ya anwani.', 'Kwenye Safari ya Mac, chagua File, kisha Add to Dock.'],
+    } satisfies Record<Device, string[]>,
+    noNet: 'Hakuna intaneti. Hizi ni picha zilizohifadhiwa kwenye kifaa hiki.',
     photo: (i: number, n: number) => `Picha ${i} kati ya ${n}`,
   },
 };
@@ -314,11 +335,25 @@ function show(d: Data) {
       el('a', { className: look, href: `${base}/zip/${what}/${i + 1}`, download: '' }, `${t.part(name, i + 1, parts.length)} (${bytes(part.reduce((n, p) => n + p.size, 0))})`),
     );
   };
+  const getApp = (className = 'btn', label = t.appGet) =>
+    el(
+      'button',
+      {
+        className: `${className} get-app`,
+        type: 'button',
+        onclick: () =>
+          install((on) => {
+            const box = popup(t.appTitle, el('ol', { className: 'steps' }, ...t.steps[on].map((s) => el('li', {}, s))), el('button', { className: 'btn quiet', type: 'button', onclick: () => box.close() }, t.close));
+          }),
+      },
+      label,
+    );
   const showDownloads = () => {
     const box = popup(
       t.allTitle,
       el('p', {}, t.allText),
       el('div', { className: 'parts' }, ...links('all', t.everything, d.photos), ...albums.filter((a) => a.id).flatMap((a) => links(a.id, a.name, a.photos, 'btn quiet'))),
+      getApp('link', t.appTitle),
       el('button', { className: 'btn quiet', type: 'button', onclick: () => box.close() }, t.close),
     );
   };
@@ -414,8 +449,16 @@ function show(d: Data) {
         )
       : el('p', { className: 'none lead' }, t.empty),
     photos,
+    ...(d.photos.length ? [el('section', { className: 'keep get-app' }, el('h2', {}, t.appTitle), el('p', {}, t.appText), getApp())] : []),
     el('footer', { className: 'end' }, mark()),
   );
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = look === 'full' || d.theme === 'dark' ? '#1a1410' : '#e2d2bf';
+  const offline = el('p', { className: 'no-net', role: 'status' });
+  const net = (e?: Event) => (offline.textContent = (e ? e.type === 'offline' : d.saved || !navigator.onLine) ? t.noNet : '');
+  app.append(offline);
+  addEventListener('online', net);
+  addEventListener('offline', net);
+  net();
   count();
   layOut();
   new ResizeObserver(layOut).observe(photos);
@@ -444,6 +487,14 @@ function show(d: Data) {
     ...(d.favourites && { doubleTapAction: () => void love(true) }),
   });
   const here = () => box.pswp?.currSlide?.data.element?.dataset.id ?? '';
+  // The back button of an Android phone closes the viewer, not the app.
+  box.on('beforeOpen', () => {
+    const Watcher = (window as { CloseWatcher?: new () => EventTarget & { destroy(): void } }).CloseWatcher;
+    if (!Watcher) return;
+    const back = new Watcher();
+    back.addEventListener('close', () => box.pswp?.close());
+    box.pswp!.on('destroy', () => back.destroy());
+  });
   box.on('uiRegister', () => {
     if (playable)
       box.pswp!.ui!.registerElement({
@@ -510,6 +561,8 @@ async function load() {
     const d = await api<Data>(base);
     setLang(d.lang);
     show(d);
+    // The viewer comes along too, so photos open without internet.
+    startWorker(`/g/${slug}`, () => import('photoswipe'));
   } catch (err) {
     const x = err as ApiError;
     const t = setLang(x.data?.lang);

@@ -1,4 +1,5 @@
 /** Staff dashboard: sign-in and which page to show. */
+import { startWorker } from '../install';
 import { api, ApiError, el } from '../dom';
 import { galleryView, listView } from './galleries';
 import { packagesView } from './packages';
@@ -55,3 +56,4 @@ addEventListener('signout', async () => {
 });
 addEventListener('hashchange', () => (location.hash.startsWith('#invite=') ? start() : route()));
 start();
+startWorker('/admin');

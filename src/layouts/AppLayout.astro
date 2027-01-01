@@ -4,6 +4,9 @@ import '../styles/global.css';
 
 interface Props {
   title: string;
+  /** Which app icon belongs to this page. */
+  icon: 'admin' | 'gallery';
+  manifest?: string;
 }
 ---
 
@@ -15,6 +18,8 @@ interface Props {
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#e2d2bf" />
     <title>{Astro.props.title}</title>
+    <link rel="apple-touch-icon" href={`/icons/${Astro.props.icon}-180.png`} />
+    {Astro.props.manifest && <link rel="manifest" href={Astro.props.manifest} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>

@@ -7,6 +7,7 @@ Built with Astro on one Cloudflare Worker. The Worker draws the public pages, so
 
 - `/admin`: Vincy's dashboard for packages, prices, site photos and client galleries
 - `/g/<name>`: private client galleries (PIN, albums, favourites, ZIP download, closing date)
+- Both install as apps: `worker/apps.ts` names them, `public/app-sw.js` opens them without internet, `scripts/icons.mjs` draws the icons
 - `/media/<id>/<width>`: photos added to the public pages in `/admin`
 - `/api/enquiry`: enquiry form, saved to D1
 
