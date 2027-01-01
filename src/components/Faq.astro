@@ -24,7 +24,7 @@ const schema = {
     ))}
   </div>
 </div>
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
 
 <style>
   details {
